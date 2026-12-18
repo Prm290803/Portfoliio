@@ -47,11 +47,8 @@ export const CONTENT = {
         ],
       },
       {
-        title: "Case study",
+        title: "Project details",
         fields: [
-          { key: "role", label: "Our role", placeholder: "Design & development" },
-          { key: "duration", label: "Duration", placeholder: "2 months" },
-          { key: "teamSize", label: "Team size", placeholder: "3 people" },
           { key: "problem", label: "Problem", type: "textarea" },
           { key: "solution", label: "Solution", type: "textarea" },
           { key: "features", label: "Features", type: "objlist", addLabel: "Add feature", fields: [{ key: "title", label: "Feature title" }, { key: "description", label: "Description", type: "textarea" }] },
