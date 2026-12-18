@@ -39,6 +39,7 @@ import { Layout } from '../../components/Layout';
 import PageTransition from '../../components/PageTransition';
 import { useProjects } from '../../lib/content';
 import Portal from '../../components/Portal';
+import ProjectVideos from '../../components/ProjectVideos';
 import GlassField from '../../components/glass/GlassField';
 import TiltCard from '../../components/glass/TiltCard';
 import '../../components/glass/glass.css';
@@ -856,6 +857,9 @@ const ProjectPage = () => {
               </div>
             </section>
           )}
+
+          {/* Demo videos */}
+          <ProjectVideos videos={project.videos} title={project.title} />
 
           {/* Main Content */}
           <div className="container mx-auto px-6 md:px-12">

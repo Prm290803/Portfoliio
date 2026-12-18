@@ -34,3 +34,22 @@ export async function uploadImage(file, folder = "uploads") {
   if (error) throw error;
   return supabase.storage.from(MEDIA_BUCKET).getPublicUrl(path).data.publicUrl;
 }
+
+export const MAX_VIDEO_MB = 50;
+
+// Uploads a demo video as-is (MP4, WebM or MOV, up to 50 MB).
+export async function uploadVideo(file, folder = "videos") {
+  if (!/^video\/(mp4|webm|quicktime)$/.test(file.type)) throw new Error("Use an MP4, WebM or MOV video.");
+  if (file.size > MAX_VIDEO_MB * 1024 * 1024) {
+    throw new Error(`That video is ${Math.round(file.size / 1048576)} MB; the limit is ${MAX_VIDEO_MB} MB. Compress it, or put it on YouTube and paste the link.`);
+  }
+  const ext = (file.name.split(".").pop() || "mp4").toLowerCase();
+  const path = `${folder}/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`;
+  const { error } = await supabase.storage.from(MEDIA_BUCKET).upload(path, file, {
+    cacheControl: "31536000",
+    contentType: file.type,
+    upsert: false,
+  });
+  if (error) throw error;
+  return supabase.storage.from(MEDIA_BUCKET).getPublicUrl(path).data.publicUrl;
+}

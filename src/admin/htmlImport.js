@@ -8,7 +8,8 @@
 //   2. Marked-up pages: elements with data-project="title" / "description" /
 //      "problem" / "solution" / "feature" / "technology" / "tag" / "image" ...
 //   3. Any ordinary web page: meta tags, headings, paragraphs and images.
-// Everything runs in the browser; the file is not uploaded anywhere.
+// Everything runs in the browser. The HTML itself is never uploaded; images and
+// videos the admin picked alongside it are, if the page uses them.
 
 const KNOWN_TECH = [
   "React.js", "React", "Next.js", "Vue.js", "Vue", "Nuxt", "Angular", "Svelte", "TypeScript", "JavaScript",
@@ -42,8 +43,20 @@ function meta(doc, ...names) {
   return "";
 }
 
+// Files the admin picked together with the HTML (its images and videos), by
+// lower-case file name. Set only while one file is being parsed, which runs
+// without awaiting, so imports can't interleave.
+let pickedAssets = new Map();
+const ASSET = "asset:";
+
+const fileName = (src) => decodeURIComponent(String(src).split(/[?#]/)[0].split("/").pop() || "").toLowerCase();
+
 function absolute(url, base) {
   if (!url || url.startsWith("data:")) return null;
+  if (url.startsWith(ASSET)) return url;
+  // A relative path that matches a picked file becomes a placeholder,
+  // replaced by the uploaded file's address after parsing.
+  if (!/^https?:/i.test(url) && pickedAssets.has(fileName(url))) return ASSET + fileName(url);
   try {
     return new URL(url, base || undefined).href;
   } catch {
@@ -150,16 +163,12 @@ function fromPage(doc, base, warnings) {
   });
   if (skippedRelative) {
     warnings.push(
-      `${skippedRelative} image${skippedRelative > 1 ? "s use" : " uses"} a relative path (like images/shot.png), so ${skippedRelative > 1 ? "they" : "it"} couldn't be imported. Upload ${skippedRelative > 1 ? "them" : "it"} in Images.`
+      `${skippedRelative} image${skippedRelative > 1 ? "s are" : " is"} stored next to the HTML file. Import again and select the HTML file together with ${skippedRelative > 1 ? "those images" : "that image"}, or upload ${skippedRelative > 1 ? "them" : "it"} in Images.`
     );
   }
 
-  const videos = uniq([...doc.querySelectorAll("video[src], video source[src], [data-src$='.mp4']")].map((v) => v.getAttribute("src") || v.getAttribute("data-src")));
-  if (!imgs.length) {
-    warnings.push(
-      `No images found in the file${videos.length ? ` (it has ${videos.length} video${videos.length > 1 ? "s" : ""}: ${videos.join(", ")})` : ""}. Upload a cover image and screenshots in Images.`
-    );
-  }
+  const videos = findVideos(doc, base, warnings);
+  if (!imgs.length) warnings.push("No images found in the file. Upload a cover image and screenshots in Images.");
 
   const text = clean(doc.body?.textContent);
 
@@ -261,7 +270,51 @@ function fromPage(doc, base, warnings) {
     tags: keywords.slice(0, 8),
     achievements,
     images: uniq(imgs),
+    videos,
   };
+}
+
+const VIDEO_FILE = /\.(mp4|webm|mov|m4v)(\?|#|$)/i;
+
+// Videos on the page: <video> files, video links used by tab/playlist buttons
+// (data-src, data-video, href), and YouTube/Vimeo embeds. A video's title is
+// the text of the button that plays it, else its file name.
+function findVideos(doc, base, warnings) {
+  const titleFor = (src) => {
+    const btn = [...doc.querySelectorAll("[data-src], [data-video], a[href]")].find(
+      (el) => (el.getAttribute("data-src") || el.getAttribute("data-video") || el.getAttribute("href")) === src && clean(el.textContent)
+    );
+    if (btn) return clean(btn.textContent);
+    const file = decodeURIComponent(src.split(/[?#]/)[0].split("/").pop() || "");
+    return file.replace(/\.[^.]+$/, "").replace(/[-_]+/g, " ").trim() || "Demo video";
+  };
+
+  const sources = uniq([
+    ...[...doc.querySelectorAll("video[src], video source[src]")].map((v) => v.getAttribute("src")),
+    ...[...doc.querySelectorAll("[data-src], [data-video], a[href]")]
+      .map((el) => el.getAttribute("data-src") || el.getAttribute("data-video") || el.getAttribute("href"))
+      .filter((u) => u && VIDEO_FILE.test(u)),
+  ]);
+
+  const found = [];
+  const relative = [];
+  for (const src of sources) {
+    const url = absolute(src, base);
+    if (url) found.push({ title: titleFor(src), url });
+    else relative.push(`${titleFor(src)} (${src})`);
+  }
+  doc.querySelectorAll("iframe[src]").forEach((f) => {
+    const src = f.getAttribute("src");
+    if (/youtube(-nocookie)?\.com|youtu\.be|vimeo\.com/i.test(src)) {
+      found.push({ title: clean(f.getAttribute("title")) || "Demo video", url: absolute(src, "https://example.com") });
+    }
+  });
+  if (relative.length) {
+    warnings.push(
+      `${relative.length} video${relative.length > 1 ? "s are" : " is"} stored next to the HTML file: ${relative.join("; ")}. Import again and select the HTML file together with ${relative.length > 1 ? "these videos" : "this video"}, or upload ${relative.length > 1 ? "them" : "it"} in Demo videos.`
+    );
+  }
+  return found;
 }
 
 const LABELS = {
@@ -273,6 +326,7 @@ const LABELS = {
   githubUrl: "GitHub link",
   image: "cover image",
   images: "gallery images",
+  videos: "demo videos",
   problem: "problem",
   solution: "solution",
   features: "features",
@@ -283,8 +337,18 @@ const LABELS = {
 
 const isEmpty = (v) => v == null || v === "" || (Array.isArray(v) && v.length === 0);
 
-export async function importProjectHtml(file) {
+export async function importProjectHtml(file, assets = []) {
   const html = await file.text();
+  pickedAssets = new Map(assets.map((f) => [f.name.toLowerCase(), f]));
+  try {
+    return await finishImport(await parseProject(html), assets);
+  } finally {
+    pickedAssets = new Map();
+  }
+}
+
+// Parses the page (synchronously, while pickedAssets is set).
+function parseProject(html) {
   const doc = new DOMParser().parseFromString(html, "text/html");
   const warnings = [];
   const base =
@@ -314,11 +378,44 @@ export async function importProjectHtml(file) {
     technologies: uniq((data.technologies || []).map(clean)),
     tags: uniq((data.tags || []).map(clean)),
     achievements: uniq((data.achievements || []).map(clean)),
+    videos: (data.videos || [])
+      .map((v, i) => (typeof v === "string" ? { title: `Video ${i + 1}`, url: v } : v))
+      .map((v) => ({ title: clean(v.title), url: absolute(v.url, base) || "" }))
+      .filter((v) => v.url),
   };
   if (!project.title) warnings.push("No title found; add one before saving.");
 
+  return { project, warnings };
+}
+
+// Uploads picked files the page refers to, then reports what was found.
+async function finishImport({ project, warnings }, assets) {
+  const pending = new Set(
+    [project.image, ...project.images, ...project.videos.map((v) => v.url)].filter((u) => u?.startsWith(ASSET))
+  );
+  const uploaded = new Map();
+  if (pending.size) {
+    const { uploadImage, uploadVideo } = await import("./media");
+    for (const ref of pending) {
+      const f = assets.find((x) => x.name.toLowerCase() === ref.slice(ASSET.length));
+      try {
+        uploaded.set(ref, f.type.startsWith("video/") ? await uploadVideo(f, "projects/videos") : await uploadImage(f, "projects"));
+      } catch (e) {
+        warnings.push(`Couldn't upload ${f.name}: ${e.message}`);
+      }
+    }
+  }
+  const swap = (u) => (u?.startsWith(ASSET) ? uploaded.get(u) || "" : u);
+  project.image = swap(project.image);
+  project.images = project.images.map(swap).filter(Boolean);
+  project.videos = project.videos.map((v) => ({ ...v, url: swap(v.url) })).filter((v) => v.url);
+  if (!project.image && project.images[0]) project.image = project.images[0];
+
+  const unused = assets.filter((f) => !pending.has(ASSET + f.name.toLowerCase()));
+  if (unused.length) warnings.push(`Not used by the page, so not uploaded: ${unused.map((f) => f.name).join(", ")}.`);
+
   const found = Object.keys(LABELS).filter((k) => !isEmpty(project[k]));
-  return { project, found: found.map((k) => LABELS[k]), warnings };
+  return { project, found: found.map((k) => LABELS[k]), warnings, uploadedCount: uploaded.size };
 }
 
 // Merge imported values into the form. By default only empty fields are filled.
