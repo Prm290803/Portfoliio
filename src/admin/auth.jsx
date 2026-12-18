@@ -32,7 +32,9 @@ export function AdminProvider({ children }) {
     return () => {
       alive = false;
     };
-  }, [session?.user?.id]); // eslint-disable-line react-hooks/exhaustive-deps
+    // Re-check when the session first resolves (even to "signed out") and
+    // whenever a different user signs in; token refreshes don't re-check.
+  }, [session === undefined, session?.user?.id]); // eslint-disable-line react-hooks/exhaustive-deps
 
   return (
     <AdminContext.Provider value={{ session, user: session?.user ?? null, isAdmin, checking: checking || session === undefined }}>
