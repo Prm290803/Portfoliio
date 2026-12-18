@@ -180,15 +180,27 @@ values ('bc-media', 'bc-media', true, 10485760,
 on conflict (id) do nothing;
 
 -- Files are public by URL; only admins can list them (needed to replace/delete).
-create policy "admins list media" on storage.objects
+create policy "bc admins list media" on storage.objects
   for select to authenticated
   using (bucket_id = 'bc-media' and (select public.bc_is_admin()));
-create policy "admins upload media" on storage.objects
+create policy "bc admins upload media" on storage.objects
   for insert to authenticated
   with check (bucket_id = 'bc-media' and (select public.bc_is_admin()));
-create policy "admins update media" on storage.objects
+create policy "bc admins update media" on storage.objects
   for update to authenticated
   using (bucket_id = 'bc-media' and (select public.bc_is_admin()));
-create policy "admins delete media" on storage.objects
+create policy "bc admins delete media" on storage.objects
   for delete to authenticated
   using (bucket_id = 'bc-media' and (select public.bc_is_admin()));
+
+-- ---------------------------------------------------------------------------
+-- Table access for the website's API roles (row level security above still
+-- decides which rows each one sees). Explicit because newer Supabase projects
+-- don't grant this by default.
+-- ---------------------------------------------------------------------------
+grant select on public.bc_projects, public.bc_services, public.bc_team to anon, authenticated;
+grant insert on public.bc_inquiries to anon, authenticated;
+grant insert, update, delete on public.bc_projects, public.bc_services, public.bc_team to authenticated;
+grant select, update, delete on public.bc_inquiries to authenticated;
+grant select, insert, update, delete on public.bc_inquiry_notes to authenticated;
+grant select on public.bc_admin_emails to authenticated;
