@@ -1,9 +1,10 @@
 // Renders an edit form from a list of field descriptions, so projects,
 // services and team members share one editor. See schemas.js.
 import { useRef, useState } from "react";
-import { ArrowDown, ArrowUp, ImagePlus, Loader2, Plus, Trash2, X } from "lucide-react";
+import { ArrowDown, ArrowUp, Film, ImagePlus, Loader2, Plus, Trash2, X } from "lucide-react";
 import { Button, Field, Input, Select, Textarea, cx } from "./ui";
-import { uploadImage } from "./media";
+import { MAX_VIDEO_MB, uploadImage, uploadVideo } from "./media";
+import { parseVideo } from "../lib/video";
 
 const move = (arr, from, to) => {
   if (to < 0 || to >= arr.length) return arr;
@@ -214,6 +215,87 @@ function RowControls({ index, length, onMove, onRemove }) {
   );
 }
 
+// Demo videos: each has a title and either an uploaded file or a YouTube /
+// Vimeo / .mp4 link.
+function VideosField({ value = [], onChange, folder }) {
+  const inputRef = useRef(null);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState(null);
+  const [link, setLink] = useState("");
+  const set = (i, patch) => onChange(value.map((v, j) => (j === i ? { ...v, ...patch } : v)));
+
+  const addLink = () => {
+    const url = link.trim();
+    if (!url) return;
+    if (!parseVideo(url)) {
+      setError("That doesn't look like a YouTube, Vimeo or video file link.");
+      return;
+    }
+    setError(null);
+    onChange([...value, { title: `Video ${value.length + 1}`, url }]);
+    setLink("");
+  };
+
+  return (
+    <div className="space-y-3">
+      {value.map((v, i) => {
+        const info = parseVideo(v.url);
+        return (
+          <div key={i} className="flex gap-3 rounded-lg border border-neutral-200 bg-neutral-50 p-3">
+            <div className="grid h-16 w-28 shrink-0 place-items-center overflow-hidden rounded-md bg-neutral-900 text-white">
+              {info?.thumb ? (
+                <img src={info.thumb} alt="" className="h-full w-full object-cover" />
+              ) : info?.kind === "file" ? (
+                <video src={info.src} muted preload="metadata" className="h-full w-full object-cover" />
+              ) : (
+                <Film className="h-5 w-5" />
+              )}
+            </div>
+            <div className="grid flex-1 gap-2">
+              <Input value={v.title || ""} placeholder="Title, e.g. One club (1:42)" aria-label="Video title" onChange={(e) => set(i, { title: e.target.value })} />
+              <Input value={v.url || ""} placeholder="https://…" aria-label="Video link" onChange={(e) => set(i, { url: e.target.value })} />
+              {!info && <span className="text-xs text-red-600">This link can't be played.</span>}
+            </div>
+            <RowControls index={i} length={value.length} onMove={(to) => onChange(move(value, i, to))} onRemove={() => onChange(value.filter((_, j) => j !== i))} />
+          </div>
+        );
+      })}
+      <div className="flex flex-wrap gap-2">
+        <Button variant="secondary" size="sm" loading={busy} onClick={() => inputRef.current?.click()}>
+          <Film className="w-3.5 h-3.5" /> Upload video (up to {MAX_VIDEO_MB} MB)
+        </Button>
+        <div className="flex min-w-64 flex-1 gap-2">
+          <Input value={link} onChange={(e) => setLink(e.target.value)} onKeyDown={(e) => e.key === "Enter" && (e.preventDefault(), addLink())} placeholder="…or paste a YouTube, Vimeo or .mp4 link" />
+          <Button variant="secondary" size="sm" onClick={addLink}>Add</Button>
+        </div>
+      </div>
+      {busy && <p className="text-xs text-neutral-500">Uploading… large videos can take a minute.</p>}
+      {error && <p className="text-xs text-red-600">{error}</p>}
+      <input
+        ref={inputRef}
+        type="file"
+        accept="video/mp4,video/webm,video/quicktime"
+        hidden
+        onChange={async (e) => {
+          const file = e.target.files?.[0];
+          e.target.value = "";
+          if (!file) return;
+          setBusy(true);
+          setError(null);
+          try {
+            const url = await uploadVideo(file, `${folder}/videos`);
+            onChange([...value, { title: file.name.replace(/\.[^.]+$/, "").replace(/[-_]+/g, " "), url }]);
+          } catch (err) {
+            setError(err.message || "Upload failed");
+          } finally {
+            setBusy(false);
+          }
+        }}
+      />
+    </div>
+  );
+}
+
 function ObjListField({ value = [], onChange, fields, addLabel }) {
   const blank = Object.fromEntries(fields.map((f) => [f.key, ""]));
   return (
@@ -304,6 +386,8 @@ function FieldInput({ field, value, onChange, folder }) {
       return <LinesField value={value || []} onChange={onChange} placeholder={field.placeholder} />;
     case "objlist":
       return <ObjListField value={value || []} onChange={onChange} fields={field.fields} addLabel={field.addLabel} />;
+    case "videos":
+      return <VideosField value={value || []} onChange={onChange} folder={folder} />;
     case "keyvalue":
       return <KeyValueField value={value || {}} onChange={onChange} />;
     default:
@@ -322,7 +406,7 @@ export default function FormBuilder({ sections, value, onChange, folder }) {
           <h2 className="mb-4 text-sm font-semibold uppercase tracking-wide text-neutral-500">{section.title}</h2>
           <div className="grid gap-5 md:grid-cols-2">
             {section.fields.map((field) => (
-              <div key={field.key} className={cx(field.wide !== false && ["textarea", "image", "images", "tags", "lines", "objlist", "keyvalue"].includes(field.type) ? "md:col-span-2" : "", field.wide && "md:col-span-2")}>
+              <div key={field.key} className={cx(field.wide !== false && ["textarea", "image", "images", "videos", "tags", "lines", "objlist", "keyvalue"].includes(field.type) ? "md:col-span-2" : "", field.wide && "md:col-span-2")}>
                 <Field label={field.label} hint={field.hint} required={field.required} asLabel={SIMPLE.includes(field.type || "text")}>
                   <FieldInput field={field} value={value[field.key]} onChange={(v) => onChange({ ...value, [field.key]: v })} folder={folder} />
                 </Field>

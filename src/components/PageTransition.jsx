@@ -1,276 +1,111 @@
-// // PageTransition.jsx
-// import { useState, useEffect } from 'react';
-// import { useLocation } from 'react-router-dom';
-// import gsap from 'gsap';
+// Page-to-page transition: frosted glass panels rise to cover the current
+// page, the new page is swapped in (and scrolled to the top) while it is
+// hidden, then the panels carry on upward to reveal it, so the new page's own
+// entrance animations play in view.
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useLocation } from "react-router-dom";
+import gsap from "gsap";
+import { useLenis } from "../Lenis";
 
-// const PageTransition = ({ children }) => {
-//   const location = useLocation();
-//   const [displayChildren, setDisplayChildren] = useState(children);
-//   const [transitionStage, setTransitionStage] = useState('in');
+const PANELS = 5;
 
-//   useEffect(() => {
-//     // Start transition out when location changes
-//     setTransitionStage('out');
-    
-//     const tl = gsap.timeline({
-//       onComplete: () => {
-//         // Swap content and transition back in
-//         setDisplayChildren(children);
-//         setTransitionStage('in');
-//         gsap.to('.transition-layer', {
-//           y: '100%',
-//           stagger: 0.08,
-//           ease: 'power3.inOut',
-//           duration: 0.7
-//         });
-//       }
-//     });
+const prefersReducedMotion = () =>
+  typeof window !== "undefined" && window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
 
-//     // Animate transition layers out
-//     tl.to('.transition-layer', {
-//       y: '0%',
-//       stagger: 0.08,
-//       ease: 'power3.inOut',
-//       duration: 0.7
-//     });
+// Pages used to wrap themselves in the transition too; that is now handled
+// once around the routes, so the per-page wrapper just renders its content.
+const PageTransition = ({ children }) => children;
+export default PageTransition;
 
-//     return () => {
-//       tl.kill(); // Clean up GSAP timeline
-//     };
-//   }, [location.pathname, children]);
-
-//   return (
-//     <div style={{ position: 'relative', width: '100%' }}>
-//       {/* Transition Overlay - Fixed positioned layers */}
-//       <div style={{
-//         position: 'fixed',
-//         top: 0,
-//         left: 0,
-//         width: '100%',
-//         height: '100vh',
-//         zIndex: 9999,
-//         pointerEvents: 'none',
-//         display: 'flex'
-//       }}>
-//         {[...Array(5)].map((_, i) => (
-//           <div
-//             key={i}
-//             className="transition-layer"
-//             style={{
-//               flex: 1,
-//               height: '100%',
-//               backgroundColor: '#0a0a0a', // Match your site's dark bg
-//               transform: 'translateY(100%)', // Start off-screen below
-//               willChange: 'transform'
-//             }}
-//           />
-//         ))}
-//       </div>
-
-//       {/* Page Content */}
-//       <div style={{
-//         opacity: transitionStage === 'out' ? 0.7 : 1,
-//         transition: 'opacity 0.4s ease'
-//       }}>
-//         {children}
-//       </div>
-//     </div>
-//   );
-// };
-
-// export default PageTransition;
-
-
-// components/DigitalCurtainTransition.jsx
-import { useEffect, useRef } from 'react';
-import { useLocation } from 'react-router-dom';
-import { ArrowUpRight } from 'lucide-react';
-import gsap from 'gsap';
-
-const DigitalCurtainTransition = ({ children }) => {
+/**
+ * Wraps the routes. `children` is a function of the location to render:
+ *   <RouteTransition>{(loc) => <Routes location={loc} key={loc.pathname}>…</Routes>}</RouteTransition>
+ */
+export function RouteTransition({ children }) {
   const location = useLocation();
-  const contentRef = useRef(null);
-  const curtainsRef = useRef([]);
+  const lenis = useLenis();
+  const [shown, setShown] = useState(location);
+  const panelsRef = useRef([]);
+  const markRef = useRef(null);
   const tlRef = useRef(null);
-  const isInitialMount = useRef(true);
+  const pendingReveal = useRef(false);
+
+  const toTop = () => {
+    lenis?.scrollTo(0, { immediate: true, force: true });
+    window.scrollTo(0, 0);
+  };
 
   useEffect(() => {
-    // Skip transition on initial mount
-    if (isInitialMount.current) {
-      isInitialMount.current = false;
+    // Same page (e.g. only the query or hash changed): no curtain.
+    if (location.pathname === shown.pathname) {
+      if (location.key !== shown.key) setShown(location);
+      return;
+    }
+    tlRef.current?.kill();
+
+    if (prefersReducedMotion()) {
+      setShown(location);
+      toTop();
       return;
     }
 
-    // Clean up previous timeline
-    if (tlRef.current) {
-      tlRef.current.kill();
-    }
+    const panels = panelsRef.current.filter(Boolean);
+    const tl = gsap.timeline();
+    tlRef.current = tl;
+    // Cover: panels rise from below, slightly staggered from the left.
+    tl.set(panels, { yPercent: 100, visibility: "visible" })
+      .set(markRef.current, { autoAlpha: 0, y: 12 })
+      .to(panels, { yPercent: 0, duration: 0.45, ease: "power3.inOut", stagger: 0.04 })
+      .to(markRef.current, { autoAlpha: 1, y: 0, duration: 0.25, ease: "power2.out" }, "-=0.2")
+      .add(() => {
+        // Swap while covered; reveal once the new page has rendered.
+        pendingReveal.current = true;
+        setShown(location);
+        toTop();
+      });
+    return () => tl.kill();
+  }, [location]); // eslint-disable-line react-hooks/exhaustive-deps
 
-    // Create new timeline
-    tlRef.current = gsap.timeline({
-      onStart: () => {
-        // Reset curtains to starting positions (off-screen)
-        curtainsRef.current.forEach((curtain, i) => {
-          if (curtain) {
-            gsap.set(curtain, {
-              y: i % 2 === 0 ? '-100%' : '100%',
-              opacity: 1
-            });
-          }
-        });
-      }
-    });
-
-    // PHASE 1: Curtains close (400ms)
-    curtainsRef.current.forEach((curtain, i) => {
-      if (curtain) {
-        tlRef.current.to(
-          curtain,
-          {
-            y: '0%',
-            duration: 0.5,
-            delay: i * 0.06, // Staggered start
-            ease: 'power3.out'
-          },
-          0 // Start at timeline time 0
-        );
-      }
-    });
-
-    // PHASE 2: Show text when curtains are mostly closed
-    tlRef.current.to(
-      '.transition-text',
-      {
-        opacity: 1,
-        duration: 0.2,
-        ease: 'power2.out'
-      },
-      0.3 // Start 300ms into timeline
-    );
-
-    // PHASE 3: Open curtains (500ms)
-    curtainsRef.current.forEach((curtain, i) => {
-      if (curtain) {
-        tlRef.current.to(
-          curtain,
-          {
-            y: i % 2 === 0 ? '-100%' : '100%',
-            duration: 0.5,
-            delay: (curtainsRef.current.length - 1 - i) * 0.05, // Reverse stagger
-            ease: 'power3.in'
-          },
-          1 // Start 1000ms into timeline
-        );
-      }
-    });
-
-    // PHASE 4: Hide text
-    tlRef.current.to(
-      '.transition-text',
-      {
-        opacity: 0,
-        duration: 0.2,
-        ease: 'power2.in'
-      },
-      0.9 // Start 900ms into timeline
-    );
-
-    // Cleanup
-    return () => {
-      if (tlRef.current) {
-        tlRef.current.kill();
-      }
-    };
-  }, [location.pathname]);
+  // Runs after the new page is in the DOM: lift the panels away.
+  useLayoutEffect(() => {
+    if (!pendingReveal.current) return;
+    pendingReveal.current = false;
+    const panels = panelsRef.current.filter(Boolean);
+    const tl = gsap.timeline({ delay: 0.08 });
+    tlRef.current = tl;
+    tl.to(markRef.current, { autoAlpha: 0, y: -12, duration: 0.2, ease: "power2.in" })
+      .to(panels, { yPercent: -100, duration: 0.5, ease: "power3.inOut", stagger: 0.04 }, "-=0.05")
+      .set(panels, { visibility: "hidden" });
+  }, [shown]);
 
   return (
-    <div style={{ position: 'relative', width: '100%', minHeight: '100vh' }}>
-      {/* Transition Overlay */}
-      <div style={{
-        position: 'fixed',
-        top: 0,
-        left: 0,
-        width: '100%',
-        height: '100%',
-        zIndex: 9999,
-        pointerEvents: 'none'
-      }}>
-        {/* 6 vertical curtains */}
-        {[...Array(6)].map((_, i) => (
+    <>
+      {children(shown)}
+      <div className="pointer-events-none fixed inset-0 z-[9999] flex" aria-hidden="true">
+        {Array.from({ length: PANELS }, (_, i) => (
           <div
             key={i}
-            ref={el => (curtainsRef.current[i] = el)}
+            ref={(el) => (panelsRef.current[i] = el)}
+            className="relative h-full flex-1"
             style={{
-              position: 'absolute',
-              top: 0,
-              left: `${(i / 6) * 100}%`,
-              width: `${100 / 6}%`,
-              height: '100%',
-              backgroundColor: 'rgba(10, 10, 10, 0.96)',
-              borderRight: i < 5 ? '1px solid rgba(255, 255, 255, 0.05)' : 'none',
-              transform: i % 2 === 0 ? 'translateY(-100%)' : 'translateY(100%)',
-              willChange: 'transform'
+              // Position comes only from GSAP (yPercent); a CSS transform here
+              // would add to it and push the panels a screen too far.
+              visibility: "hidden",
+              background: "linear-gradient(180deg, #f8f9fb 0%, #eef1f5 55%, #e1e7ee 100%)",
+              boxShadow: "inset 1px 0 0 rgba(255,255,255,0.9), inset -1px 0 0 rgba(120,145,180,0.18)",
+              willChange: "transform",
             }}
-          >
-            {/* Subtle pattern */}
-            <div style={{
-              position: 'absolute',
-              top: 0,
-              left: 0,
-              width: '100%',
-              height: '100%',
-              backgroundImage: `linear-gradient(
-                45deg, 
-                rgba(255, 255, 255, 0.03) 25%, 
-                transparent 25%, 
-                transparent 50%, 
-                rgba(255, 255, 255, 0.03) 50%, 
-                rgba(255, 255, 255, 0.03) 75%, 
-                transparent 75%, 
-                transparent
-              )`,
-              backgroundSize: '8px 8px',
-              opacity: 0.4
-            }} />
-          </div>
+          />
         ))}
-
-        {/* Transition Text */}
-        <div className="transition-text" style={{
-          position: 'absolute',
-          top: '50%',
-          left: '50%',
-          transform: 'translate(-50%, -50%)',
-          opacity: 0,
-          display: 'flex',
-          alignItems: 'center',
-          gap: '12px',
-          color: 'rgba(255, 255, 255, 0.9)',
-          fontFamily: 'inherit',
-          fontSize: '13px',
-          fontWeight: '500',
-          letterSpacing: '0.3em',
-          textTransform: 'uppercase',
-          pointerEvents: 'none',
-          zIndex: 10000
-        }}>
-            <span className="text-xl md:text-2xl font-black uppercase tracking-[-0.02em] text-foreground">
-                Build<span className="text-stroke">Crew</span>
-              </span>          <ArrowUpRight style={{ 
-            width: '16px', 
-            height: '16px',
-            opacity: 0.8 
-          }} />
-          
+        <div ref={markRef} className="absolute inset-0 grid place-items-center" style={{ opacity: 0, visibility: "hidden" }}>
+          <div className="flex items-center gap-3">
+            <img src="/Logo.png" alt="" className="h-10 w-10 object-contain" />
+            <span className="text-xl font-black uppercase tracking-tight text-black">
+              Build<span className="text-black/40">Crew</span>
+            </span>
+          </div>
         </div>
       </div>
-
-      {/* Content */}
-      <div ref={contentRef} style={{ position: 'relative', zIndex: 1 }}>
-        {children}
-      </div>
-    </div>
+    </>
   );
-};
-
-export default DigitalCurtainTransition;
+}

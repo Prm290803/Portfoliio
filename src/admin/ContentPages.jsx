@@ -1,14 +1,17 @@
 // List + edit screens for projects, services and team members.
 import { useCallback, useEffect, useState } from "react";
-import { Link, useNavigate, useParams } from "react-router-dom";
+import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
 import { ArrowDown, ArrowLeft, ArrowUp, ExternalLink, Eye, EyeOff, Plus, Trash2 } from "lucide-react";
 import { supabase } from "../lib/supabase";
 import { CONTENT } from "./schemas";
 import FormBuilder from "./FormBuilder";
+import { ImportHtmlButton, ImportSummary } from "./ImportHtml";
+import { mergeImported } from "./htmlImport";
 import { Button, Card, Empty, ErrorBox, PageHeader, Spinner, cx, formatDate } from "./ui";
 
 export function ContentList({ kind }) {
   const cfg = CONTENT[kind];
+  const navigate = useNavigate();
   const [rows, setRows] = useState(null);
   const [error, setError] = useState(null);
   const [busyId, setBusyId] = useState(null);
@@ -52,11 +55,18 @@ export function ContentList({ kind }) {
         title={cfg.label}
         subtitle={`Changes appear on the website as soon as you save. Hidden ${cfg.label.toLowerCase()} stay here but aren't shown on the site.`}
         actions={
-          <Link to={`/admin/${kind}/new`}>
-            <Button>
-              <Plus className="w-4 h-4" /> New {cfg.singular}
-            </Button>
-          </Link>
+          <>
+            {kind === "projects" && (
+              <ImportHtmlButton onImported={(imported) => navigate("/admin/projects/new", { state: { imported } })}>
+                New from HTML file
+              </ImportHtmlButton>
+            )}
+            <Link to={`/admin/${kind}/new`}>
+              <Button>
+                <Plus className="w-4 h-4" /> New {cfg.singular}
+              </Button>
+            </Link>
+          </>
         }
       />
       <ErrorBox error={error} />
@@ -113,11 +123,15 @@ export function ContentEdit({ kind }) {
   const { id } = useParams();
   const isNew = id === "new";
   const navigate = useNavigate();
-  const [form, setForm] = useState(isNew ? cfg.blank() : null);
+  const location = useLocation();
+  const startImport = isNew ? location.state?.imported : null;
+  const [form, setForm] = useState(() => (isNew ? (startImport ? mergeImported(cfg.blank(), startImport.project, true) : cfg.blank()) : null));
+  const [importResult, setImportResult] = useState(startImport || null);
+  const [overwrite, setOverwrite] = useState(false);
   const [published, setPublished] = useState(true);
   const [error, setError] = useState(null);
   const [saving, setSaving] = useState(false);
-  const [dirty, setDirty] = useState(false);
+  const [dirty, setDirty] = useState(Boolean(startImport));
   const [savedAt, setSavedAt] = useState(null);
 
   useEffect(() => {
@@ -208,6 +222,24 @@ export function ContentEdit({ kind }) {
         }
       />
       <ErrorBox error={error} />
+      {kind === "projects" && (
+        <div className="mb-6 flex flex-wrap items-center gap-4 rounded-xl border border-dashed border-neutral-300 bg-white px-5 py-4">
+          <ImportHtmlButton
+            onImported={(result) => {
+              setForm((f) => mergeImported(f, result.project, overwrite));
+              setImportResult(result);
+              setDirty(true);
+              setSavedAt(null);
+            }}
+          />
+          <label className="flex items-center gap-2 text-sm text-neutral-600">
+            <input type="checkbox" checked={overwrite} onChange={(e) => setOverwrite(e.target.checked)} className="h-4 w-4 accent-neutral-900" />
+            Replace fields that are already filled
+          </label>
+          <span className="text-xs text-neutral-500">Pick the project's .html file and its details fill in below.</span>
+        </div>
+      )}
+      <ImportSummary result={importResult} onDismiss={() => setImportResult(null)} />
       <FormBuilder
         sections={cfg.sections}
         value={form}

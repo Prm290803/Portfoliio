@@ -8,7 +8,6 @@ import {
   ExternalLink, 
   Github, 
   Calendar,
-  Users,
   Code,
   Globe,
   ChevronRight,
@@ -40,6 +39,7 @@ import { Layout } from '../../components/Layout';
 import PageTransition from '../../components/PageTransition';
 import { useProjects } from '../../lib/content';
 import Portal from '../../components/Portal';
+import ProjectVideos from '../../components/ProjectVideos';
 import GlassField from '../../components/glass/GlassField';
 import TiltCard from '../../components/glass/TiltCard';
 import '../../components/glass/glass.css';
@@ -753,31 +753,23 @@ const ProjectPage = () => {
                   )}
                 </div>
 
-                {/* Project Stats with hover effects */}
+                {/* Project facts: what it is, when, and what it's built with */}
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-6 border-t border-gray-200 pt-8">
-                  <div className="flex items-center gap-3 p-4 rounded-xl hover:bg-gray-50 transition-all duration-300">
-                    <Calendar className="w-5 h-5 text-gray-400" />
-                    <div>
-                      <p className="text-sm text-gray-500">Duration</p>
-                      <p className="font-medium">{project.duration || '3-4 months'}</p>
-                    </div>
-                  </div>
-                  
-                  <div className="flex items-center gap-3 p-4 rounded-xl hover:bg-gray-50 transition-all duration-300">
-                    <Users className="w-5 h-5 text-gray-400" />
-                    <div>
-                      <p className="text-sm text-gray-500">Team Size</p>
-                      <p className="font-medium">{project.teamSize || 'Solo Project'}</p>
-                    </div>
-                  </div>
-                  
-                  <div className="flex items-center gap-3 p-4 rounded-xl hover:bg-gray-50 transition-all duration-300">
-                    <Code className="w-5 h-5 text-gray-400" />
-                    <div>
-                      <p className="text-sm text-gray-500">Role</p>
-                      <p className="font-medium">{project.role || 'Full Stack Developer'}</p>
-                    </div>
-                  </div>
+                  {[
+                    { icon: Layers, label: 'Project type', value: project.category },
+                    { icon: Calendar, label: 'Year', value: project.year },
+                    { icon: Code, label: 'Built with', value: (project.technologies || []).slice(0, 3).join(', ') },
+                  ]
+                    .filter((fact) => fact.value)
+                    .map(({ icon: Icon, label, value }) => (
+                      <div key={label} className="flex items-center gap-3 p-4 rounded-xl hover:bg-gray-50 transition-all duration-300">
+                        <Icon className="w-5 h-5 text-gray-400" />
+                        <div>
+                          <p className="text-sm text-gray-500">{label}</p>
+                          <p className="font-medium">{value}</p>
+                        </div>
+                      </div>
+                    ))}
                 </div>
               </div>
             </div>
@@ -865,6 +857,9 @@ const ProjectPage = () => {
               </div>
             </section>
           )}
+
+          {/* Demo videos */}
+          <ProjectVideos videos={project.videos} title={project.title} />
 
           {/* Main Content */}
           <div className="container mx-auto px-6 md:px-12">

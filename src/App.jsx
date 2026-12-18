@@ -1,7 +1,6 @@
 import { Routes, Route, useLocation } from "react-router-dom";
-import { AnimatePresence } from "framer-motion";
 import { LenisProvider } from "./Lenis";
-import DigitalCurtainTransition from "./components/PageTransition";
+import { RouteTransition } from "./components/PageTransition";
 import HomePage from "./Pages/HomePage/homepage";
 import './App.css'
 import './index.css'
@@ -22,25 +21,24 @@ import { Analytics } from '@vercel/analytics/react';
 const AdminApp = lazy(() => import("./admin/AdminApp"));
 
 function PublicSite() {
-  const location = useLocation();
   return (
     <LenisProvider>
-      <DigitalCurtainTransition>
-        <AnimatePresence mode="wait">
+      <RouteTransition>
+        {(location) => (
           <Routes location={location} key={location.pathname}>
-              <Route path="/" element={<HomePage />} />
-              <Route path="/about" element={<About />} />
-              <Route path="/contact" element={<Contact />} />
-              <Route path="/services" element={<Services />} />
-              <Route path="/services/:slug" element={<ServiceDetail />} />
-              <Route path="/work" element={<Work />} />
-              <Route path="/work/:id" element={<ProjectPage />} />
-              <Route path="/process" element={<Process />} />
-              <Route path="/team" element={<Team />} />
-              <Route path="*" element={<NotFound />} />
+            <Route path="/" element={<HomePage />} />
+            <Route path="/about" element={<About />} />
+            <Route path="/contact" element={<Contact />} />
+            <Route path="/services" element={<Services />} />
+            <Route path="/services/:slug" element={<ServiceDetail />} />
+            <Route path="/work" element={<Work />} />
+            <Route path="/work/:id" element={<ProjectPage />} />
+            <Route path="/process" element={<Process />} />
+            <Route path="/team" element={<Team />} />
+            <Route path="*" element={<NotFound />} />
           </Routes>
-        </AnimatePresence>
-      </DigitalCurtainTransition>
+        )}
+      </RouteTransition>
     </LenisProvider>
   );
 }

@@ -22,7 +22,7 @@ export const CONTENT = {
     listTitle: (row) => row.data?.title || "Untitled project",
     listSubtitle: (row) => [row.data?.category, row.data?.year].filter(Boolean).join(" · "),
     listImage: (row) => row.data?.image || row.data?.images?.[0],
-    blank: () => ({ title: "", category: "Web Development", year: String(new Date().getFullYear()), size: "small", images: [], features: [], technologies: [], tags: [], achievements: [], metrics: {} }),
+    blank: () => ({ title: "", category: "Web Development", year: String(new Date().getFullYear()), size: "small", images: [], videos: [], features: [], technologies: [], tags: [], achievements: [], metrics: {} }),
     toForm: (row) => ({ ...row.data }),
     toRow: (form) => ({ data: form }),
     validate: (form) => (!form.title?.trim() ? "Add a title." : null),
@@ -44,14 +44,12 @@ export const CONTENT = {
         fields: [
           { key: "image", label: "Cover image", type: "image", hint: "Shown on the Work and Home pages." },
           { key: "images", label: "Gallery", type: "images", hint: "Shown on the project page. Drag order with the arrows." },
+          { key: "videos", label: "Demo videos", type: "videos", hint: "Shown on the project page with a tab for each video. Upload a file or paste a YouTube or Vimeo link." },
         ],
       },
       {
-        title: "Case study",
+        title: "Project details",
         fields: [
-          { key: "role", label: "Our role", placeholder: "Design & development" },
-          { key: "duration", label: "Duration", placeholder: "2 months" },
-          { key: "teamSize", label: "Team size", placeholder: "3 people" },
           { key: "problem", label: "Problem", type: "textarea" },
           { key: "solution", label: "Solution", type: "textarea" },
           { key: "features", label: "Features", type: "objlist", addLabel: "Add feature", fields: [{ key: "title", label: "Feature title" }, { key: "description", label: "Description", type: "textarea" }] },
