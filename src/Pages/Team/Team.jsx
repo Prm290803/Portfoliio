@@ -6,6 +6,8 @@ import { Layout } from '../../components/Layout';
 import { Link } from 'react-router-dom';
 import { ArrowUpRight } from 'lucide-react';
 import { useTeam } from "../../lib/content";
+import GlassField from "../../components/glass/GlassField";
+import "../../components/glass/glass.css";
 
 
 gsap.registerPlugin(ScrollTrigger);
@@ -115,7 +117,8 @@ const Team = () => {
   return (
     <>
     <Layout>
-    <div className="min-h-screen">
+    <div className="relative isolate min-h-screen bg-ice">
+      <GlassField seed={71} />
       {/* Hero Section */}
       <section className="min-h-screen flex pb-20 pt-32 items-center justify-center relative overflow-hidden" ref={heroRef}>
           <div className="container px- md:px-5">
@@ -189,7 +192,7 @@ const Team = () => {
 
    
 {/* Modern Team Grid */}
-   <section className="py-12 sm:py-16 md:py-20 lg:py-24  bg-gray-50 " href={containerRef}>
+   <section className="py-12 sm:py-16 md:py-20 lg:py-24" ref={containerRef}>
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           
           {/* Section Header */}
@@ -231,7 +234,7 @@ const Team = () => {
                 </div>
 
                 {/* Card - Responsive sizing with hover effects */}
-                <div className="bg-[#111] text-white rounded-2xl pt-32 sm:pt-36 md:pt-40 lg:pt-48 pb-6 sm:pb-8 px-4 sm:px-6 w-full max-w-xs sm:max-w-sm shadow-lg sm:shadow-2xl
+                <div className="glass-card-dark !bg-[#0f141d]/90 text-white rounded-2xl pt-32 sm:pt-36 md:pt-40 lg:pt-48 pb-6 sm:pb-8 px-4 sm:px-6 w-full max-w-xs sm:max-w-sm shadow-lg sm:shadow-2xl
                                 transition-all duration-300 ease-out 
                                 group-hover:scale-[1.02] group-hover:shadow-2xl group-hover:shadow-gray-900/50
                                 border border-gray-800/50 group-hover:border-gray-700">

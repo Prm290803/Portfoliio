@@ -26,6 +26,8 @@ import {
 import { Layout } from '../../components/Layout';
 import PageTransition from '../../components/PageTransition';
 import { useServices } from '../../lib/content';
+import GlassField from "../../components/glass/GlassField";
+import "../../components/glass/glass.css";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -261,7 +263,8 @@ const ServiceDetail = () => {
   return (
     <Layout>
       <PageTransition>
-        <div ref={containerRef} className="pt-20 overflow-hidden">
+        <div ref={containerRef} className="relative isolate bg-ice pt-20 overflow-x-clip">
+          <GlassField seed={81} />
           {/* Floating Back Button */}
           <div className="fixed lg:bottom-8 bottom-4 left-4 lg:left-6 z-50">
             <button
@@ -516,7 +519,8 @@ const ServiceDetail = () => {
           </div>
 
           {/* CTA Section */}
-          <section className="py-24 md:py-36 border-t border-gray-200 bg-gradient-to-b from-white to-gray-50">
+          <section className="py-24 md:py-36">
+            <div className="glass-card mx-4 sm:mx-auto max-w-5xl py-16 md:py-20">
             <div className="container mx-auto px-4 sm:px-6 lg:px-8 max-w-4xl text-center">
               <div className="inline-flex items-center gap-3 px-6 py-3 rounded-full border border-gray-200 mb-8">
                 <Sparkles className="w-5 h-5 text-black" />
@@ -548,6 +552,7 @@ const ServiceDetail = () => {
                   Explore All Services
                 </button>
               </div>
+            </div>
             </div>
           </section>
         </div>
