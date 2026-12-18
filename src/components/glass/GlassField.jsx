@@ -1,6 +1,6 @@
-// Drifting glass blocks behind a group of sections. Place it as the first
-// child of a `relative` wrapper; it stays pinned to the screen while that
-// wrapper scrolls past, and sits behind the content.
+// Drifting glass blocks behind a group of sections. Place it inside a wrapper
+// with `relative isolate`; it stays pinned to the screen while that wrapper
+// scrolls past, sits behind the content, and never spills outside it.
 import { useEffect, useRef } from "react";
 
 const supports3D = () => {
@@ -44,6 +44,7 @@ export default function GlassField({ theme = "light", count, seed }) {
       ro.observe(canvasRef.current);
 
       const tick = () => {
+        if (!alive) return;
         const r = wrapper.getBoundingClientRect();
         const span = r.height + window.innerHeight;
         scene.progress = Math.min(1, Math.max(0, (window.innerHeight - r.top) / span));
@@ -68,9 +69,13 @@ export default function GlassField({ theme = "light", count, seed }) {
     };
   }, [theme, count, seed]);
 
+  // The outer box covers the wrapper (clipped to it); the inner one sticks to
+  // the screen while the wrapper scrolls past.
   return (
-    <div ref={holderRef} className="pointer-events-none sticky top-0 z-0 -mb-[100vh] h-screen w-full" aria-hidden="true">
-      <canvas ref={canvasRef} className="h-full w-full" />
+    <div ref={holderRef} className="pointer-events-none absolute inset-0 -z-10 overflow-clip" aria-hidden="true">
+      <div className="sticky top-0 h-screen w-full">
+        <canvas ref={canvasRef} className="h-full w-full" />
+      </div>
     </div>
   );
 }

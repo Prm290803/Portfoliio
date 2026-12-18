@@ -94,7 +94,7 @@ const Home = () => {
         <GlassHero />
 
         {/* Everything below the 3D hero shares one icy backdrop with drifting glass blocks. */}
-        <div className="relative bg-ice">
+        <div className="relative isolate bg-ice">
           <GlassField seed={11} />
 
           {/* Marquee */}
@@ -227,7 +227,7 @@ const Home = () => {
         </div>
 
         {/* Call to action, on a dark glass field */}
-        <section className="relative overflow-hidden bg-[#0b0f17] text-white">
+        <section className="relative isolate overflow-hidden bg-[#0b0f17] text-white">
           <GlassField theme="dark" count={18} seed={3} />
           <div className="relative z-10 container mx-auto px-6 py-28 text-center md:px-12 md:py-40">
             <span className="label-editorial mb-8 block text-white/50">Ready to start?</span>

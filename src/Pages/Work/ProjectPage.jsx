@@ -40,6 +40,9 @@ import { Layout } from '../../components/Layout';
 import PageTransition from '../../components/PageTransition';
 import { useProjects } from '../../lib/content';
 import Portal from '../../components/Portal';
+import GlassField from '../../components/glass/GlassField';
+import TiltCard from '../../components/glass/TiltCard';
+import '../../components/glass/glass.css';
 
 // Register GSAP plugins
 gsap.registerPlugin(ScrollTrigger);
@@ -56,6 +59,16 @@ const ProjectPage = () => {
   // Find the specific project
   const { items: projects, ready } = useProjects();
   const project = projects.find(p => String(p.id) === String(id));
+  const projectIndex = projects.indexOf(project);
+  const nextProject = projects.length > 1 && projectIndex >= 0 ? projects[(projectIndex + 1) % projects.length] : null;
+  const [leaving, setLeaving] = useState(false);
+  useEffect(() => setLeaving(false), [id]);
+  const goToNext = (e) => {
+    e.preventDefault();
+    if (!nextProject || leaving) return;
+    setLeaving(true);
+    setTimeout(() => navigate(`/work/${nextProject.id}`), 450);
+  };
 
   // Scroll to top on mount with smooth animation
   useEffect(() => {
@@ -607,19 +620,13 @@ const ProjectPage = () => {
   return (
     <Layout>
       <PageTransition>
-        <div ref={containerRef} className="pt-20 overflow-hidden">
+        <div ref={containerRef} className="relative isolate bg-ice pt-20 overflow-x-clip">
+          <GlassField seed={Number(id) || 5} />
           {/* Back Button with smooth animation */}
           <div className="fixed bottom-3 lg:bottom-14 left-3 lg:left-10 z-50">
             <button
-              onClick={() => {
-                gsap.to(window, {
-                  duration: 0.5,
-                  scrollTo: 0,
-                  ease: 'power2.out',
-                  onComplete: () => navigate('/work')
-                });
-              }}
-              className="group interactive-element flex items-center gap-2 px-4 py-2 bg-white/90 backdrop-blur-sm border border-gray-200 rounded-full hover:bg-black hover:text-white transition-all duration-300 shadow-lg"
+              onClick={() => navigate('/work')}
+              className="group interactive-element glass-card flex items-center gap-2 !rounded-full px-4 py-2 hover:bg-black hover:text-white transition-all duration-300"
             >
               <ArrowLeft className="w-4 h-4 group-hover:-translate-x-1 transition-transform duration-300" />
               <span className="text-sm">Back</span>
@@ -780,7 +787,8 @@ const ProjectPage = () => {
           {project.images && project.images.length > 0 && (
             <section className="gallery-section px-6 md:px-12 mb-20 md:mb-32">
               <div className="container mx-auto">
-                <div className="project-hero-image relative rounded-2xl overflow-hidden shadow-2xl group">
+                <TiltCard max={3} className="glass-card p-3">
+                <div className="project-hero-image relative rounded-2xl overflow-hidden group">
                   <img 
                     src={project.images[selectedImageIndex] || project.image} 
                     alt={`${project.title} - Image ${selectedImageIndex + 1}`}
@@ -830,7 +838,8 @@ const ProjectPage = () => {
                     </>
                   )}
                 </div>
-                
+                </TiltCard>
+
                 {/* Thumbnail Gallery */}
                 {project.images.length > 1 && (
                   <div className="gallery-item flex gap-4 mt-6 overflow-x-auto pb-4 scrollbar-hide px-2">
@@ -1048,9 +1057,40 @@ const ProjectPage = () => {
             )}
           </div>
 
+          {/* Next project */}
+          {nextProject && (
+            <section className="relative z-10 px-6 pb-24 md:px-12 md:pb-32">
+              <div className="container mx-auto">
+                <a href={`/work/${nextProject.id}`} onClick={goToNext} className="group block">
+                  <TiltCard max={3} className="glass-card overflow-hidden p-3">
+                    <div className="relative aspect-[21/9] overflow-hidden rounded-2xl bg-slate-200">
+                      {nextProject.image && (
+                        <img
+                          src={nextProject.image}
+                          alt=""
+                          loading="lazy"
+                          className={`absolute inset-0 h-full w-full object-cover transition-all duration-500 ${leaving ? 'scale-110 opacity-0' : 'group-hover:scale-105'}`}
+                        />
+                      )}
+                      <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-transparent" />
+                      <div className={`absolute inset-x-0 bottom-0 p-6 text-white transition-all duration-500 md:p-10 ${leaving ? 'translate-y-6 opacity-0' : ''}`}>
+                        <span className="text-xs uppercase tracking-[0.3em] text-white/70">Next project</span>
+                        <h2 className="mt-3 flex items-end justify-between gap-6 text-3xl font-bold tracking-tight md:text-6xl">
+                          <span>{nextProject.title}</span>
+                          <ArrowLeft className="h-8 w-8 shrink-0 rotate-180 transition-transform duration-300 group-hover:translate-x-2 md:h-12 md:w-12" />
+                        </h2>
+                      </div>
+                    </div>
+                  </TiltCard>
+                </a>
+              </div>
+            </section>
+          )}
+
           {/* CTA Section */}
-          <section className="py-20 md:py-32 bg-black text-white overflow-hidden">
-            <div className="container mx-auto px-6 md:px-12 text-center">
+          <section className="relative isolate py-20 md:py-32 bg-[#0b0f17] text-white overflow-hidden">
+            <GlassField theme="dark" count={14} seed={9} />
+            <div className="relative z-10 container mx-auto px-6 md:px-12 text-center">
               <h2 className="text-4xl md:text-6xl font-bold mb-6">Ready to Start Your Project?</h2>
               <p className="text-xl text-gray-300 mb-10 max-w-2xl mx-auto">
                 Let's create something amazing together. Our team is ready to bring your vision to life.

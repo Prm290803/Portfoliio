@@ -138,6 +138,7 @@ export default function GlassHero() {
     assembleRef.current.start = performance.now();
 
     const tick = (now) => {
+      if (!sectionRef.current) return;
       const as = assembleRef.current;
       const value = as.done ? 1 : clamp01((now - as.start) / 1000 / as.duration);
       if (value >= 1) as.done = true;
@@ -178,6 +179,7 @@ export default function GlassHero() {
     window.addEventListener("pointermove", onPointer, { passive: true });
 
     const ro = new ResizeObserver(() => {
+      if (!stickyRef.current) return;
       const el = stickyRef.current;
       if (el) scene.resize(el.clientWidth, el.clientHeight);
     });
