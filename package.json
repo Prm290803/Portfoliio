@@ -22,7 +22,8 @@
     "react-dom": "^19.2.3",
     "react-router-dom": "^7.10.1",
     "react-snow": "^0.0.1",
-    "react-snowfall": "^2.4.0"
+    "react-snowfall": "^2.4.0",
+    "three": "^0.187.0"
   },
   "devDependencies": {
     "@eslint/js": "^9.36.0",

@@ -12,8 +12,7 @@ import Work from "./Pages/Work/Work";
 import Process from "./Pages/Process/Process";
 import Team from "./Pages/Team/Team";
 import NotFound from "./Pages/NotFound";
-import Loader from "./IntroAnimation";
-import { lazy, Suspense, useCallback, useEffect, useState } from "react";
+import { lazy, Suspense } from "react";
 import ProjectPage from "./Pages/Work/ProjectPage";
 import ServiceDetail from "./Pages/Services/ServiceDetails";
 import { Analytics } from '@vercel/analytics/react';
@@ -22,49 +21,13 @@ import { Analytics } from '@vercel/analytics/react';
 // to the public site's bundle.
 const AdminApp = lazy(() => import("./admin/AdminApp"));
 
-const INTRO_KEY = "bc_intro_seen";
-
-// The intro plays once per browser visit (tab session), only when the visitor
-// lands on the home page, and never for people who prefer reduced motion.
-function shouldPlayIntro(pathname) {
-  if (pathname !== "/") return false;
-  try {
-    if (sessionStorage.getItem(INTRO_KEY)) return false;
-  } catch {
-    // sessionStorage can be blocked (privacy mode); just play the intro.
-  }
-  if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return false;
-  return true;
-}
-
 function PublicSite() {
   const location = useLocation();
-  const [loading, setLoading] = useState(() => shouldPlayIntro(location.pathname));
-
-  const finishIntro = useCallback(() => {
-    try {
-      sessionStorage.setItem(INTRO_KEY, "1");
-    } catch {
-      // ignore
-    }
-    setLoading(false);
-  }, []);
-
-  // Safety net: never keep visitors on the intro longer than this.
-  useEffect(() => {
-    if (!loading) return;
-    const t = setTimeout(finishIntro, 6000);
-    return () => clearTimeout(t);
-  }, [loading, finishIntro]);
-
   return (
     <LenisProvider>
       <DigitalCurtainTransition>
         <AnimatePresence mode="wait">
-          {loading ? (
-            <Loader key="loader" onComplete={finishIntro} onSkip={finishIntro} />
-          ) : (
-            <Routes location={location} key={location.pathname}>
+          <Routes location={location} key={location.pathname}>
               <Route path="/" element={<HomePage />} />
               <Route path="/about" element={<About />} />
               <Route path="/contact" element={<Contact />} />
@@ -75,8 +38,7 @@ function PublicSite() {
               <Route path="/process" element={<Process />} />
               <Route path="/team" element={<Team />} />
               <Route path="*" element={<NotFound />} />
-            </Routes>
-          )}
+          </Routes>
         </AnimatePresence>
       </DigitalCurtainTransition>
     </LenisProvider>

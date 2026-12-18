@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import gsap from 'gsap';
@@ -7,6 +7,7 @@ import { ArrowUpRight, ArrowDown } from 'lucide-react';
 import { Layout } from '../../components/Layout';
 import PageTransition from "../../components/PageTransition";
 import { useProjects, useServices } from "../../lib/content";
+import GlassHero from "../../components/glass/GlassHero";
 import './homepage.css';
 import '../../App.css';
 import { Snowfall, SnowfallCanvas } from "react-snowfall";
@@ -39,35 +40,6 @@ const Home = () => {
   useEffect(() => {
     // Hero animation
     const ctx = gsap.context(() => {
-      gsap.fromTo(
-        '.hero-title span',
-        { y: 200, opacity: 0 },
-        { y: 0, opacity: 1, stagger: 0.1, duration: 1.2, ease: 'power4.out', delay: 0.7 }
-      );
-
-      gsap.fromTo(
-        '.hero-subtitle',
-        { y: 50, opacity: 0 },
-        { y: 0, opacity: 1, duration: 1, ease: 'power3.out', delay: 1.3 }
-      );
-      gsap.fromTo(
-        '.hero-subtitle2',
-        { x: -50, opacity: 0 },
-        { x: 0, opacity: 1, duration: 1, ease: 'power3.out', delay: 1.3 }
-      );
-
-      gsap.fromTo(
-        '.hero-cta',
-        { y: 30, opacity: 0 },
-        { y: 0, opacity: 1, duration: 0.8, ease: 'power3.out', delay: 1.5 }
-      );
-
-      gsap.fromTo(
-        '.hero-scroll',
-        { y: 20, opacity: 0 },
-        { y: 0, opacity: 1, duration: 0.8, ease: 'power3.out', delay: 1.7 }
-      );
-
       // Services scroll animation
       gsap.utils.toArray('.service-item').forEach((item, i) => {
         gsap.fromTo(
@@ -115,114 +87,7 @@ const Home = () => {
     <Layout>
       <PageTransition >
       <div ref={heroRef}>
-        {/* Hero Section */}
-        <section className="min-h-screen flex items-center justify-center relative overflow-hidden pt-20">
-          <div className="container px- md:px-5">
-            <div className="max-w-7xl mx-auto">
-              {/* Vertical label */}
-             <div className="absolute  md:left-8 top-1/3 sm:top-1/2 md:top-5 -translate-y-1/2 lg:block md:hidden sm:hidden">
-            <div className="relative lg:left-8 right-20 top-150 -translate-y-1/2 hidden md:block">
-          <span className="label-vertical hero-subtitle2 text-foreground/80 tracking-[0.4em] font-medium">
-            Building Websites That Build Businesses
-          </span>
-        </div>
-
-            </div>
-              {/* Main headline */}
-            <div className="hero-title hero-scroll overflow-hidden top-100 md:top-30 lg:top-1/2" >
-            <h1 className="headline-lg">
-                <span className="block overflow-hidden">
-                <span className="block">
-                    {'Need a Website'.split('').map((char, index) => (
-                    <span key={`shaping-${index}`} className="inline-block">
-                        {char === ' ' ? '\u00A0' : char}
-                    </span>
-                    ))}
-                </span>
-                </span>
-                <span className="block overflow-hidden">
-                <span className="block text-stroke ">
-                    {'That Grows'.split('').map((char, index) => (
-                    <span key={`digital-${index}`} className="inline-block">
-                        {char === ' ' ? '\u00A0' : char}
-                    </span>
-                    ))}
-                </span>
-                </span>
-                <span className="block overflow-hidden">
-                <span className="block">
-                    {'Your Business?'.split('').map((char, index) => (
-                    <span key={`experiences-${index}`} className="inline-block">
-                        {char === ' ' ? '\u00A0' : char}
-                    </span>
-                    ))}
-                </span>
-                </span>
-            </h1>
-            </div>
-
-              {/* Subtitle */}
-              {/* <div className="hero-subtitle mt-6 md:mt-10 max-w-xl md:ml-auto">
-             <p className="body-editorial text-muted-foreground 
-                    text-sm xs:text-base text-black/50 sm:text-lg md:text-xl lg:text-xl 
-                 text-left xs:text-center sm:text-center md:text-right lg:text-right 
-                leading-relaxed sm:leading-relaxed md:leading-loose lg:leading-loose">
-                We craft exceptional digital products through design-first engineering, 
-                transforming complex challenges into elegant, scalable solutions.
-                </p>
-                </div> */}
-                <div className="hero-subtitle mt-6 md:mt-10 max-w-xl md:ml-auto">
-                <p className="body-editorial text-muted-foreground 
-                    text-sm xs:text-base text-black/50 sm:text-lg md:text-xl lg:text-xl 
-                 text-left xs:text-center sm:text-center md:text-right lg:text-right 
-                leading-relaxed sm:leading-relaxed md:leading-loose lg:leading-loose">
-                BuildCrew helps businesses attract more customers online through professional website development,
-                 eCommerce solutions, SEO services, and digital growth strategies.
-                </p>
-                </div>
-              {/* CTA */}
-     <div className="hero-cta mt-6 mb-20 md:mt-12">
-  
-  
-                  <div className="grid lg:grid-cols-2 grid-1 items-center lg:justify-end lg:items-center gap-4 md:gap-6 w-full">
-                    
-                    <Link to="/work" className="group relative overflow-hidden w-full lg:w-auto lg:min-w-[200px]">
-                      <div className="flex items-center justify-center gap-2 px-6 py-4 md:px-8 md:py-4 text-center transition-all duration-300 border-2 border-black bg-white text-black hover:bg-black hover:text-white hover:border-white lg:hover:scale-[1.02] active:scale-[0.98] w-full lg:w-auto">
-                        <span className="relative z-10 uppercase tracking-wider text-sm md:text-base">
-                          View our work
-                        </span>
-                        <ArrowUpRight className="w-4 h-4 md:w-5 md:h-5 transition-all duration-300 lg:group-hover:translate-x-1 lg:group-hover:-translate-y-1" />
-                        <div className="absolute inset-0 bg-black opacity-0 group-hover:opacity-100 transition-opacity duration-300 -z-10" />
-                      </div>
-                    </Link>
-                    
-                    <Link to="/contact" className="group relative overflow-hidden w-full lg:w-auto lg:min-w-[200px]">
-                      <div className="flex items-center justify-center gap-2 px-6 py-4 md:px-8 md:py-4 text-center transition-all duration-300 border-2 border-white bg-black text-white hover:bg-white hover:text-black hover:border-black w-full lg:w-auto">
-                        <span className="relative z-10 uppercase tracking-wider text-sm md:text-base">
-                          Start a project
-                        </span>
-                        <ArrowUpRight className="w-4 h-4 md:w-5 md:h-5 transition-all duration-300 lg:group-hover:translate-x-1 lg:group-hover:-translate-y-1" />
-                        <div className="absolute inset-0 bg-white opacity-0 group-hover:opacity-100 transition-opacity duration-300 -z-10" />
-                      </div>
-                    </Link>
-                    
-                  </div>
-                </div>
-            </div>
-          </div>
-
-          {/* Background grid lines */}
-          <div className="absolute inset-0 pointer-events-none">
-    <div className="absolute left-1/4 top-0 bottom-0 w-px bg-black/5 dark:bg-black/10" />
-    <div className="absolute left-1/2 top-0 bottom-0 w-px bg-black/5 dark:bg-black/10" />
-    <div className="absolute left-3/4 top-0 bottom-0 w-px bg-black/5 dark:bg-black/10" />
-
-    {/* Horizontal lines for better grid */}
-    {/* <div className="absolute top-1/4 left-0 right-0 h-px bg-black/5 dark:bg-black/10" />
-    <div className="absolute top-1/2 left-0 right-0 h-px bg-black/5 dark:bg-black/10" />
-    <div className="absolute top-3/4 left-0 right-0 h-px bg-black/5 dark:bg-black/10" /> */}
-  </div>
-        </section>
+        <GlassHero />
 
         {/* Marquee */}
         <section className="py-8 border-y border-2 border-black/10 border-foreground/10 overflow-hidden" >
