@@ -15,9 +15,9 @@ public site keeps showing the content in `src/Data/*.json`.
 
 ## One-time setup
 
-1. **Create the database.** In a Supabase project, run
-   `supabase/migrations/20261218000000_buildcrew_dashboard.sql`, then `supabase/seed.sql`
-   (SQL Editor → paste → Run). The seed copies today's projects, services and team in.
+1. **Create the database.** In a Supabase project, open SQL Editor, paste all of
+   `supabase/setup-all.sql` and click Run. (It is the migration in `supabase/migrations/`
+   followed by `supabase/seed.sql`.) The seed copies today's projects, services and team in.
    Run `node scripts/make-seed.mjs` to regenerate it after editing the JSON files.
 2. **Connect the site.** In Vercel → Project → Settings → Environment Variables, add
    `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` (Supabase → Project Settings → API),
