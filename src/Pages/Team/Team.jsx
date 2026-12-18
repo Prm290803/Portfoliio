@@ -5,7 +5,7 @@ import { Linkedin, Twitter, Github , Dribbble} from 'lucide-react';
 import { Layout } from '../../components/Layout';
 import { Link } from 'react-router-dom';
 import { ArrowUpRight } from 'lucide-react';
-import Maharaj from "../../assets/img1.JPG";
+import { useTeam } from "../../lib/content";
 
 
 gsap.registerPlugin(ScrollTrigger);
@@ -13,69 +13,19 @@ gsap.registerPlugin(ScrollTrigger);
 // import { Linkedin, Github, Dribbble, Twitter } from "lucide-react";
 // import Maharaj from "../../assets/Maharaj.jpg";
 
-const team = [
-  {
-    id: "founder",
-    name: "Param",
-    role: "Founder, CEO & CTO",
-    image: Maharaj,
-    socials: [
-      { icon: <Linkedin size={16} />, link: "" },
+const socialIcons = {
+  linkedin: <Linkedin size={16} />,
+  twitter: <Twitter size={16} />,
+  github: <Github size={16} />,
+  dribbble: <Dribbble size={16} />,
+};
 
-    ],
-  },
-  // PARTNER 1
-  {
-    id: "p1",
-    name: "Partner One",
-    role: "Lead Systems Architect (ERP & Frappe)",
-    image: "/team/partner1.jpg",
-    socials: [
-      { icon: <Linkedin size={16} />, link: "" },
-      
-    ],
-  },
-
-  // PARTNER 2
-  {
-    id: "p2",
-    name: "Partner Two",
-    role: "Lead Frontend Engineer (Web & Mobile)",
-    image: "/team/partner2.jpg",
-    socials: [
-      { icon: <Linkedin size={16} />, link: "" },
-      
-    ],
-  },
-
-  // PARTNER 3
-  {
-    id: "p3",
-    name: "Partner Three",
-    role: "DevOps Lead",
-    image: "/team/partner3.jpg",
-    socials: [
-      { icon: <Linkedin size={16} />, link: "" },
-      
-    ],
-  },
-
-  // PARTNER 4
-  {
-    id: "p4",
-    name: "Partner Four",
-    role: "Lead Backend Engineer",
-    image: "/team/partner4.jpg",
-    socials: [
-      { icon: <Linkedin size={16} />, link: "" },
-    
-    ],
-  },
-
-];
+const initials = (name = '') =>
+  name.split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0].toUpperCase()).join('');
 
 
 const Team = () => {
+  const { items: team } = useTeam();
   const containerRef = useRef(null);
   const heroRef = useRef(null);
 
@@ -255,7 +205,7 @@ const Team = () => {
           {/* Team Grid */}
           <div className="team-title grid grid-cols  sm:grid-cols-2 lg:grid-cols-3 gap-25 sm:gap-10 md:gap-32 lg:gap-20">
             {team.map((member, index) => (
-              <div key={index} className="relative flex justify-center group">
+              <div key={member.id ?? index} className="relative flex justify-center group">
                 
                 {/* Floating Image - Responsive positioning with hover effect */}
                 <div className="team-card absolute -top-20 sm:-top-20 md:-top-18 lg:-top-15 z-10 
@@ -263,13 +213,20 @@ const Team = () => {
                                 group-hover:scale-105 group-hover:-translate-y-1">
                   <div className="w-50 h-50 sm:w-56 sm:h-48 md:w-56 md:h-56 lg:w-60 lg:h-60 rounded-2xl bg-white p-2 shadow-lg sm:shadow-xl
                                  overflow-hidden">
-                    <img
-                      src={member.image}
-                      alt={member.name}
-                      className="w-full h-full object-cover rounded-xl 
-                                 transition-transform duration-700 ease-out 
-                                 group-hover:scale-110"
-                    />
+                    {member.image ? (
+                      <img
+                        src={member.image}
+                        alt={member.name}
+                        loading="lazy"
+                        className="w-full h-full object-cover rounded-xl 
+                                   transition-transform duration-700 ease-out 
+                                   group-hover:scale-110"
+                      />
+                    ) : (
+                      <div className="w-full h-full rounded-xl bg-gray-100 flex items-center justify-center text-5xl font-semibold text-gray-400">
+                        {initials(member.name)}
+                      </div>
+                    )}
                   </div>
                 </div>
 
@@ -306,10 +263,10 @@ const Team = () => {
 
                   {/* Social Icons - Responsive spacing with enhanced hover */}
                   <div className="flex justify-center gap-3 sm:gap-4 mt-6">
-                    {member.socials?.map((social, i) => (
+                    {member.socials?.filter((social) => social.url).map((social, i) => (
                       <a
                         key={i}
-                        href={social.link}
+                        href={social.url}
                         target="_blank"
                         rel="noopener noreferrer"
                         className="w-8 h-8 sm:w-9 sm:h-9 rounded-md bg-white text-black flex items-center justify-center 
@@ -318,7 +275,7 @@ const Team = () => {
                                    hover:shadow-lg hover:shadow-blue-500/30"
                         aria-label={social.platform || `Social link ${i + 1}`}
                       >
-                        {social.icon || (
+                        {socialIcons[social.platform] || (
                           <svg className="w-4 h-4 sm:w-5 sm:h-5 transition-colors duration-300" 
                                fill="currentColor" 
                                viewBox="0 0 24 24">
@@ -392,7 +349,7 @@ const Team = () => {
                 of your career, we'd love to hear from you.
               </p>
               <a 
-                href="mailto:careers@techmorphix.com" 
+                href="mailto:buildcrew.co@gmail.com" 
                 className="inline-block px-8 py-4 bg-black text-white font-medium hover:bg-gray-800 transition-colors duration-300"
               >
                 View Open Positions

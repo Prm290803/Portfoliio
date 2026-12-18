@@ -5,7 +5,7 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { ArrowUpRight, Globe, Palette, Smartphone, Code, Plug, Wrench, Cloud } from 'lucide-react';
 import { Layout } from '../../components/Layout';
 import PageTransition from "../../components/PageTransition";
-import servicesData from '../../Data/Services.json';
+import { useServices } from '../../lib/content';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -20,10 +20,9 @@ const iconComponents = {
   'Wrench': Wrench
 };
 
-// Use data from JSON file
-const services = servicesData.services || [];
 
 const Services = () => {
+  const { items: services } = useServices();
   const containerRef = useRef(null);
   const heroRef = useRef(null);
   const titleRef = useRef(null);

@@ -4,7 +4,7 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { ArrowUpRight } from 'lucide-react';
 import { Layout } from '../../components/Layout';
 import PageTransition from "../..//components/PageTransition";
-import projectData from '../../Data/Project.json';
+import { useProjects } from '../../lib/content';
 import { useNavigate } from 'react-router-dom';
 
 const categories = ['All', 'Web Development', 'Mobile Development', 'UI/UX Design', 'Full Stack', 'Custom Software'];
@@ -14,13 +14,12 @@ const Work = () => {
   const navigate = useNavigate();
   const heroRef = useRef(null);
   const [activeFilter, setActiveFilter] = useState('All');
-  const [projects, setProjects] = useState([]);
+  const { items: projects } = useProjects();
   const [visibleCount, setVisibleCount] = useState(6); // Show 6 projects initially
 
-  // Use imported data directly
-  useEffect(() => {
-    setProjects(projectData.projects || projectData);
-  }, []);
+
+  // Show any category used by a project, even one added from the dashboard.
+  const filters = [...new Set([...categories, ...projects.map(p => p.category).filter(Boolean)])];
 
   const filteredProjects = activeFilter === 'All' 
     ? projects 
@@ -179,7 +178,7 @@ const Work = () => {
           <section className="py-6 border-y border-gray-200">
             <div className="container mx-auto px-6 md:px-12">
               <div className="flex overflow-x-auto md:flex-wrap gap-4 md:gap-8 pb-2 md:pb-0 scrollbar-hide">
-                {categories.map((category) => (
+                {filters.map((category) => (
                   <button
                     key={category}
                     onClick={() => setActiveFilter(category)}

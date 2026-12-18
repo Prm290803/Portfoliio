@@ -1,0 +1,9 @@
+{
+  "team": [
+    { "id": 1, "name": "Param", "role": "Founder, CEO & CTO", "image": "/team/param.jpg", "socials": [{ "platform": "linkedin", "url": "" }] },
+    { "id": 2, "name": "Partner One", "role": "Lead Systems Architect (ERP & Frappe)", "image": "", "socials": [{ "platform": "linkedin", "url": "" }] },
+    { "id": 3, "name": "Partner Two", "role": "Lead Frontend Engineer (Web & Mobile)", "image": "", "socials": [{ "platform": "linkedin", "url": "" }] },
+    { "id": 4, "name": "Partner Three", "role": "DevOps Lead", "image": "", "socials": [{ "platform": "linkedin", "url": "" }] },
+    { "id": 5, "name": "Partner Four", "role": "Lead Backend Engineer", "image": "", "socials": [{ "platform": "linkedin", "url": "" }] }
+  ]
+}
