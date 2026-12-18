@@ -179,6 +179,10 @@ values ('bc-media', 'bc-media', true, 10485760,
         array['image/jpeg', 'image/png', 'image/webp', 'image/avif', 'image/gif'])
 on conflict (id) do nothing;
 
+-- Files are public by URL; only admins can list them (needed to replace/delete).
+create policy "admins list media" on storage.objects
+  for select to authenticated
+  using (bucket_id = 'bc-media' and (select public.bc_is_admin()));
 create policy "admins upload media" on storage.objects
   for insert to authenticated
   with check (bucket_id = 'bc-media' and (select public.bc_is_admin()));

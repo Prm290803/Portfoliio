@@ -26,3 +26,7 @@ Framer Motion	React animation library
 React Router DOM	Client-side routing
 Lucide React	Icon library
 ESLint + Prettier	Code quality & formatting
+
+## Dashboard
+
+Projects, services, team and contact inquiries are managed from `/admin`. Setup steps are in [docs/DASHBOARD.md](docs/DASHBOARD.md).
