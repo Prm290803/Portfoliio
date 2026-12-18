@@ -5,23 +5,31 @@ import { ArrowUpRight, Mail, Phone, MapPin } from 'lucide-react';
 import { Layout } from '../../components/Layout';
 import { useToast } from '../../components/hooks/use-toast';
 import emailjs from "@emailjs/browser";
+import { submitInquiry, useServices } from '../../lib/content';
 import PageTransition from "../../components/PageTransition";
 
 
 gsap.registerPlugin(ScrollTrigger);
+
+const budgetOptions = ['Under ₹25,000', '₹25,000 – ₹75,000', '₹75,000 – ₹2,00,000', 'Above ₹2,00,000', 'Not sure yet'];
 
 const Contact = () => {
   const containerRef = useRef(null);
     const heroRef = useRef(null);
     const [loading, setLoading] = useState(false);
   const { toast } = useToast();
-  const [formData, setFormData] = useState({
+  const emptyForm = {
     name: '',
     email: '',
+    phone: '',
     company: '',
+    service: '',
     budget: '',
     message: '',
-  });
+    website: '', // honeypot: real people never see or fill this
+  };
+  const [formData, setFormData] = useState(emptyForm);
+  const { items: services } = useServices();
 
  useEffect(() => {
     // Hero animation
@@ -111,40 +119,42 @@ const Contact = () => {
 
  const handleSubmit = async (e) => {
   e.preventDefault();
+  if (loading) return;
 
-  try {
-    setLoading(true);
-    await emailjs.send(
+  // Bots fill every field, including the hidden one.
+  if (formData.website) {
+    setFormData(emptyForm);
+    return;
+  }
+
+  setLoading(true);
+  const { website: _honeypot, ...fields } = formData;
+
+  // Email the team (EmailJS) and save the inquiry for the dashboard at the
+  // same time. The message counts as sent if either one works.
+  const [mail, saved] = await Promise.allSettled([
+    emailjs.send(
       "service_78lckuk",
       "template_g13x16d",
-      {
-        name: formData.name,
-        email: formData.email,
-        company: formData.company,
-        message: formData.message,
-      },
+      fields,
       "IuK_7Oz_0wu6Pf9KJ"
-    );
-    setLoading(false);
+    ),
+    submitInquiry(fields),
+  ]);
+  setLoading(false);
 
-
+  const savedOk = saved.status === "fulfilled" && saved.value.saved;
+  if (mail.status === "fulfilled" || savedOk) {
     toast({
       title: "Message sent",
       description: "We'll get back to you within 24 hours.",
     });
-
-    setFormData({
-      name: "",
-      email: "",
-      company: "",
-      budget: "",
-      message: "",
-    });
-
-  } catch (error) {
+    setFormData(emptyForm);
+  } else {
+    console.error("Contact form failed", mail.reason, saved.reason);
     toast({
       title: "Failed to send message",
-      description: "Please try again later.",
+      description: "Please try again, or email us at buildcrew.co@gmail.com.",
       variant: "destructive",
     });
   }
@@ -243,7 +253,58 @@ const Contact = () => {
                         placeholder="Company Inc."
                       />
                     </div>
-                   
+                    <div>
+                      <label className="label-editorial text-muted-foreground mb-3 block">Phone</label>
+                      <input
+                        type="tel"
+                        name="phone"
+                        value={formData.phone}
+                        onChange={handleChange}
+                        autoComplete="tel"
+                        className="w-full bg-transparent border-b border-foreground/20 py-4 text-lg focus:border-foreground outline-none transition-colors duration-300"
+                        placeholder="+91 98765 43210"
+                      />
+                    </div>
+                  </div>
+
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+                    <div>
+                      <label className="label-editorial text-muted-foreground mb-3 block">Service</label>
+                      <select
+                        name="service"
+                        value={formData.service}
+                        onChange={handleChange}
+                        className="w-full bg-transparent border-b border-foreground/20 py-4 text-lg focus:border-foreground outline-none transition-colors duration-300"
+                      >
+                        <option value="">Select…</option>
+                        {services.map((s) => (
+                          <option key={s.slug || s.id} value={s.title}>{s.title}</option>
+                        ))}
+                        <option value="Other">Other</option>
+                      </select>
+                    </div>
+                    <div>
+                      <label className="label-editorial text-muted-foreground mb-3 block">Budget</label>
+                      <select
+                        name="budget"
+                        value={formData.budget}
+                        onChange={handleChange}
+                        className="w-full bg-transparent border-b border-foreground/20 py-4 text-lg focus:border-foreground outline-none transition-colors duration-300"
+                      >
+                        <option value="">Select…</option>
+                        {budgetOptions.map((b) => (
+                          <option key={b} value={b}>{b}</option>
+                        ))}
+                      </select>
+                    </div>
+                  </div>
+
+                  {/* Honeypot: hidden from people, catches spam bots */}
+                  <div aria-hidden="true" className="absolute -left-[9999px] w-px h-px overflow-hidden">
+                    <label>
+                      Website
+                      <input type="text" name="website" tabIndex={-1} autoComplete="off" value={formData.website} onChange={handleChange} />
+                    </label>
                   </div>
 
                   <div>

@@ -38,7 +38,7 @@ import {
 } from 'lucide-react';
 import { Layout } from '../../components/Layout';
 import PageTransition from '../../components/PageTransition';
-import projectData from '../../Data/Project.json';
+import { useProjects } from '../../lib/content';
 import Portal from '../../components/Portal';
 
 // Register GSAP plugins
@@ -54,16 +54,12 @@ const ProjectPage = () => {
   const [isLightboxOpen, setIsLightboxOpen] = useState(false);
   
   // Find the specific project
-  const projects = projectData.projects || projectData;
-  const project = projects.find(p => p.id === parseInt(id));
+  const { items: projects, ready } = useProjects();
+  const project = projects.find(p => String(p.id) === String(id));
 
   // Scroll to top on mount with smooth animation
   useEffect(() => {
-    gsap.to(window, {
-      duration: 0.5,
-      scrollTo: 0,
-      ease: 'power2.out'
-    });
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   }, [id]);
 
   // Add section refs
@@ -134,6 +130,7 @@ const ProjectPage = () => {
     
     const handleTouchStart = (e) => {
       touchStartX = e.changedTouches[0].screenX;
+      touchEndX = touchStartX; // a plain tap is not a swipe
       isSwiping = true;
     };
     
@@ -142,7 +139,7 @@ const ProjectPage = () => {
       touchEndX = e.changedTouches[0].screenX;
     };
     
-    const handleTouchEnd = (e) => {
+    const handleTouchEnd = () => {
       if (!isSwiping) return;
       isSwiping = false;
       handleSwipe();
@@ -511,6 +508,16 @@ const ProjectPage = () => {
   };
 
   // If project not found
+  // Newly added items may not be in the saved copy yet: wait for live data
+  // before deciding the page doesn't exist.
+  if (!project && !ready) {
+    return (
+      <Layout>
+        <div className="min-h-screen" />
+      </Layout>
+    );
+  }
+
   if (!project) {
     return (
       <Layout>

@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { motion } from "framer-motion";
 import gsap from "gsap";
 
-const Loader = ({ onComplete }) => {
+const Loader = ({ onComplete, onSkip }) => {
   const progressRef = useRef(null);
   const logoRef = useRef(null);
   const containerRef = useRef(null);
@@ -305,6 +305,16 @@ const Loader = ({ onComplete }) => {
       
       {/* Floating shapes */}
       <div className="shapes-container absolute inset-0 pointer-events-none" />
+
+      {onSkip && (
+        <button
+          type="button"
+          onClick={onSkip}
+          className="absolute top-6 right-6 z-20 px-4 py-2 text-xs tracking-[0.3em] uppercase text-gray-500 hover:text-gray-900 border border-gray-300/60 hover:border-gray-900 rounded-full transition-colors"
+        >
+          Skip
+        </button>
+      )}
 
       {/* Main content */}
       <div className="h-full flex flex-col items-center justify-center px-6 relative">

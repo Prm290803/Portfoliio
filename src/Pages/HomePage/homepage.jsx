@@ -6,13 +6,13 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { ArrowUpRight, ArrowDown } from 'lucide-react';
 import { Layout } from '../../components/Layout';
 import PageTransition from "../../components/PageTransition";
-import ProjectData from "../../Data/Project.json"
+import { useProjects, useServices } from "../../lib/content";
 import './homepage.css';
 import '../../App.css';
 import { Snowfall, SnowfallCanvas } from "react-snowfall";
 gsap.registerPlugin(ScrollTrigger);
 
-const services = [
+const fallbackServices = [
   { title: 'Web Development', number: '01' },
   { title: 'UI/UX Design', number: '02' },
   { title: 'Mobile Apps', number: '03' },
@@ -29,27 +29,12 @@ const Home = () => {
   const heroRef = useRef(null);
   const marqueeRef = useRef(null);
   const servicesRef = useRef(null);
-  const [projects, setProjects] = useState([]);
- useEffect(() => {
-  // Access the projects array from the imported data
-  
-      // console.log('ProjectData structure:', ProjectData);
-      // console.log('Projects array:', ProjectData.projects);
-  
-  if (ProjectData && ProjectData.projects && Array.isArray(ProjectData.projects)) {
-    // Get all projects and limit to 3
-    const allProjects = ProjectData.projects;
-    const limitedProjects = allProjects.slice(0, 3);
-    setProjects(limitedProjects); // Set the limited projects
-  } else if (Array.isArray(ProjectData)) {
-    // Fallback: if data is direct array
-    const limitedProjects = ProjectData.slice(0, 3);
-    setProjects(limitedProjects);
-  } else {
-    console.error('Invalid projects data structure');
-    setProjects([]); // Set empty array instead of [limitedProjects]
-  }
-}, []);
+  const { items: allProjects } = useProjects();
+  const { items: allServices } = useServices();
+  const projects = allProjects.slice(0, 3);
+  const services = allServices.length
+    ? allServices.slice(0, 4).map((s, i) => ({ title: s.title, number: s.number || String(i + 1).padStart(2, '0') }))
+    : fallbackServices;
 
   useEffect(() => {
     // Hero animation

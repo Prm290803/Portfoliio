@@ -25,7 +25,7 @@ import {
 } from 'lucide-react';
 import { Layout } from '../../components/Layout';
 import PageTransition from '../../components/PageTransition';
-import servicesData from '../../Data/Services.json';
+import { useServices } from '../../lib/content';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -47,7 +47,7 @@ const ServiceDetail = () => {
   const heroRef = useRef(null);
   const contentRef = useRef(null);
   
-  const services = servicesData.services || [];
+  const { items: services, ready } = useServices();
   const service = services.find(s => s.slug === slug);
 
   // Scroll to top on service change
@@ -216,6 +216,16 @@ const ServiceDetail = () => {
   }, [service]);
 
   // If service not found
+  // Newly added items may not be in the saved copy yet: wait for live data
+  // before deciding the page doesn't exist.
+  if (!service && !ready) {
+    return (
+      <Layout>
+        <div className="min-h-screen" />
+      </Layout>
+    );
+  }
+
   if (!service) {
     return (
       <Layout>
