@@ -1,6 +1,99 @@
 {
   "projects": [
     {
+      "id": 8,
+      "title": "PoolDesk – Table timer and billing for pool & snooker clubs",
+      "category": "Full Stack",
+      "year": "2026",
+      "size": "large",
+      "description": "PoolDesk times every pool and snooker table, bills at your own rates and closes the day for you. Multi-branch owners watch every club live from one phone.",
+      "image": "/projects/pooldesk/counter-floor.webp",
+      "images": [
+        "/projects/pooldesk/counter-floor.webp",
+        "/projects/pooldesk/owner-overview.webp",
+        "/projects/pooldesk/owner-live.webp",
+        "/projects/pooldesk/day-book.webp",
+        "/projects/pooldesk/owner-phone.webp"
+      ],
+      "videos": [],
+      "problem": "Pool and snooker clubs ran on a paper register: table time was noted by hand, bills were worked out at the counter, and the day's cash had to be added up at closing. Owners with several branches had no way to see what was happening in each club.",
+      "solution": "A browser app for the counter that shows the club's real floor plan with a live timer on every table, bills at the owner's own hourly or per-game rates, and closes the day automatically. PoolDesk Enterprise adds one owner login that shows every branch live, compares earnings, controls rates and chats with the counters.",
+      "features": [
+        {
+          "title": "Your club, exactly as it is",
+          "description": "Every pool, snooker, table tennis, air hockey and PlayStation table drawn where it actually stands, each with a live timer."
+        },
+        {
+          "title": "One tap to start",
+          "description": "Book 1 hour, 1½ hours or open time. When time is up the table turns red and a bell rings. Add 30 minutes in one tap."
+        },
+        {
+          "title": "Per hour or per game",
+          "description": "The owner sets the rate for each table type, hourly or per game. Staff never type a price, so the bill is always right."
+        },
+        {
+          "title": "Bill made for you",
+          "description": "The amount is worked out automatically, advance payments are subtracted, and a payment QR shows the exact amount."
+        },
+        {
+          "title": "Bookings with reminders",
+          "description": "Save a booking with name, time and table. The app reminds the counter before the time comes."
+        },
+        {
+          "title": "Day book at closing",
+          "description": "Every game, cash and online totals, ready at closing. Monthly and yearly reports, print or PDF, export to Excel."
+        },
+        {
+          "title": "All branches, live",
+          "description": "See which tables are running in every club right now, on a phone or laptop."
+        },
+        {
+          "title": "Today's earnings per shop",
+          "description": "Each branch side by side: cash, online, hours played, and which shop is leading."
+        },
+        {
+          "title": "Owner controls the rates",
+          "description": "Change any branch's rates from anywhere. Counters cannot change them without permission."
+        },
+        {
+          "title": "Chat with branches",
+          "description": "Message one branch or all of them at once, for an offer or an instruction."
+        },
+        {
+          "title": "Every day book and history",
+          "description": "Each shop's day book and past days, in one place."
+        },
+        {
+          "title": "Add branches any time",
+          "description": "A new branch joins the group and appears on the owner's dashboard at once."
+        }
+      ],
+      "technologies": [
+        "JavaScript",
+        "Cloudflare Workers",
+        "Cloudflare D1",
+        "Razorpay",
+        "WhatsApp Cloud API",
+        "PWA"
+      ],
+      "tags": [
+        "SaaS",
+        "Pool & Snooker",
+        "Billing",
+        "Multi-branch",
+        "PWA"
+      ],
+      "achievements": [
+        "Built with club owners: designed with pool and snooker club owners in Gujarat, from the counter staff's taps to the owner's dashboard",
+        "Works on a weak connection: changes made offline are sent when the network comes back",
+        "Your data stays yours: records are never sold or shared, and the day book downloads as a PDF any time",
+        "Changes on request: moved or new tables and new branches are updated in the layout at no extra charge",
+        "Set up remotely: no visit and no hardware, setup happens over WhatsApp or a short video call",
+        "Live since 23 Nov 2026"
+      ],
+      "metrics": {}
+    },
+    {
       "id": 1,
       "title": "GRAPITS – Luxury Wall Texture Brand Website",
       "category": "Web Development",
