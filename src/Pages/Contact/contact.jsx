@@ -7,6 +7,9 @@ import { useToast } from '../../components/hooks/use-toast';
 import emailjs from "@emailjs/browser";
 import { submitInquiry, useServices } from '../../lib/content';
 import PageTransition from "../../components/PageTransition";
+import GlassField from "../../components/glass/GlassField";
+import TiltCard from "../../components/glass/TiltCard";
+import "../../components/glass/glass.css";
 
 
 gsap.registerPlugin(ScrollTrigger);
@@ -167,7 +170,8 @@ const Contact = () => {
   return (
     <Layout>
       <PageTransition>
-      <div>
+      <div className="relative isolate bg-ice">
+        <GlassField seed={51} />
         {/* Hero */}
         <section className="min-h-[50vh] flex items-end pb-20 pt-40" ref={heroRef}>
           <div className="container mx-auto px-6 md:px-12">
@@ -212,7 +216,7 @@ const Contact = () => {
           <div className="container mx-auto px-6 md:px-12">
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-16 md:gap-20">
               {/* Form */}
-              <div className="lg:col-span-7">
+              <div className="lg:col-span-7 glass-card p-6 sm:p-10">
                 <form onSubmit={handleSubmit} className="contact-form space-y-8">
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
                     <div>
@@ -322,7 +326,7 @@ const Contact = () => {
                     <button
                     type="submit"
                     disabled={loading}
-                    className="btn-editorial-filled group disabled:opacity-50"
+                    className="group inline-flex items-center gap-3 rounded-full bg-black px-8 py-4 text-sm font-medium uppercase tracking-wider text-white transition-colors hover:bg-black/80 disabled:opacity-50"
                     >
                     {loading ? "Sending..." : "Send Message"}
                     <ArrowUpRight className="w-4 h-4 group-hover:-translate-y-1 group-hover:translate-x-1 duration-300 " />
@@ -331,8 +335,9 @@ const Contact = () => {
               </div>
 
               {/* Contact Info */}
-              <div className="lg:col-span-4 lg:col-start-9 contact-info">
-                <div className="space-y-12">
+              <div className="lg:col-span-5 lg:col-start-8 contact-info space-y-4">
+                <TiltCard className="glass-card p-8">
+                <div className="space-y-10">
                   <div>
                     <span className="label-editorial text-muted-foreground mb-4 block">Email</span>
                     <a href="mailto:buildcrew.co@gmail.com" className="text-xl md:text-2xl font-medium hover:text-muted-foreground transition-colors flex items-center gap-3">
@@ -349,22 +354,20 @@ const Contact = () => {
                     </a>
                   </div>
 
-                  <div className="h-px bg-foreground/10" />
-
                   <div>
-                    <span className="label-editorial text-muted-foreground mb-4 block">Follow Us</span>
-                    <div className="flex grid grid-cols- lg:grid-cols-4 gap-6">
-                      {['Instagram'].map((social) => (
-                        <a
-                          key={social}
-                          href="#"
-                          className="label-editorial text-foreground hover:text-muted-foreground transition-colors"
-                        >
-                          {social}
-                        </a>
-                      ))}
-                    </div>
+                    <span className="label-editorial text-muted-foreground mb-4 block">Based in</span>
+                    <p className="text-xl md:text-2xl font-medium">Vadodara, Gujarat, India</p>
+                    <p className="mt-2 text-sm text-black/50">Working with businesses across India and abroad.</p>
                   </div>
+                </div>
+                </TiltCard>
+                <div className="glass-card p-8">
+                  <span className="label-editorial text-muted-foreground mb-3 block">What happens next</span>
+                  <ol className="space-y-3 text-black/70">
+                    <li><span className="mr-3 font-mono text-xs text-black/40">01</span>We reply within 24 hours.</li>
+                    <li><span className="mr-3 font-mono text-xs text-black/40">02</span>A short call to understand your goals.</li>
+                    <li><span className="mr-3 font-mono text-xs text-black/40">03</span>A clear proposal with timeline and cost.</li>
+                  </ol>
                 </div>
               </div>
             </div>

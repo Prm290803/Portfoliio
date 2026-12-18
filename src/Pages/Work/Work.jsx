@@ -6,6 +6,8 @@ import { Layout } from '../../components/Layout';
 import PageTransition from "../..//components/PageTransition";
 import { useProjects } from '../../lib/content';
 import { useNavigate } from 'react-router-dom';
+import WorkGallery, { canUseGallery } from '../../components/glass/WorkGallery';
+import '../../components/glass/glass.css';
 
 const categories = ['All', 'Web Development', 'Mobile Development', 'UI/UX Design', 'Full Stack', 'Custom Software'];
 
@@ -14,6 +16,8 @@ const Work = () => {
   const navigate = useNavigate();
   const heroRef = useRef(null);
   const [activeFilter, setActiveFilter] = useState('All');
+  const [galleryOk] = useState(canUseGallery);
+  const [view, setView] = useState(() => (canUseGallery() ? 'gallery' : 'grid'));
   const { items: projects } = useProjects();
   const [visibleCount, setVisibleCount] = useState(6); // Show 6 projects initially
 
@@ -177,6 +181,7 @@ const Work = () => {
           {/* Filters - Mobile friendly */}
           <section className="py-6 border-y border-gray-200">
             <div className="container mx-auto px-6 md:px-12">
+              <div className="flex items-center justify-between gap-6">
               <div className="flex overflow-x-auto md:flex-wrap gap-4 md:gap-8 pb-2 md:pb-0 scrollbar-hide">
                 {filters.map((category) => (
                   <button
@@ -192,10 +197,29 @@ const Work = () => {
                   </button>
                 ))}
               </div>
+              {galleryOk && (
+                <div className="glass-card flex shrink-0 rounded-full p-1 text-xs uppercase tracking-wider" role="group" aria-label="View">
+                  {[['gallery', '3D gallery'], ['grid', 'Grid']].map(([v, label]) => (
+                    <button
+                      key={v}
+                      type="button"
+                      onClick={() => setView(v)}
+                      aria-pressed={view === v}
+                      className={`rounded-full px-4 py-2 transition-colors ${view === v ? 'bg-black text-white' : 'text-black/60 hover:text-black'}`}
+                    >
+                      {label}
+                    </button>
+                  ))}
+                </div>
+              )}
+              </div>
             </div>
           </section>
 
-          {/* Projects Grid - FIXED */}
+          {view === 'gallery' && galleryOk && filteredProjects.length > 0 ? (
+            <WorkGallery projects={filteredProjects} />
+          ) : (
+          /* Projects Grid */
         <section className="py-20 md:py-32" ref={containerRef}>
   <div className="container mx-auto px-6 md:px-12">
     {projects.length === 0 ? (
@@ -422,6 +446,7 @@ const Work = () => {
     )}
   </div>
 </section>
+          )}
         </div>
       </PageTransition>
     </Layout>

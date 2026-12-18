@@ -3,6 +3,11 @@ import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { Layout } from '../../components/Layout';
 import PageTransition from '../../components/PageTransition';
+import { Link } from 'react-router-dom';
+import { ArrowUpRight } from 'lucide-react';
+import GlassField from '../../components/glass/GlassField';
+import TiltCard from '../../components/glass/TiltCard';
+import '../../components/glass/glass.css';
 
 const steps = [
   {
@@ -173,6 +178,8 @@ const Process = () => {
     <Layout>
         <PageTransition> 
       <div ref={containerRef}>
+       <div className="relative isolate overflow-x-clip bg-ice">
+        <GlassField seed={41} />
         {/* Hero */}
         <section className="min-h-[70vh] pb-10 lg:pb-20 pt-32 relative" ref={heroRef}>
             <div className=" container w-screen px-6 md:px-12">
@@ -220,7 +227,6 @@ const Process = () => {
               <div className="absolute left-3/4 top-0 bottom-0 w-px bg-black/5 dark:bg-black/10" />
             </div>
           </section>
-           <div className="absolute left-1/2 top-0 bottom-0 w-px bg-black/5 dark:bg-black/20" />
            
 {/* Simple Scroll Down Arrow */}
 <div className="flex flex-col items-center justify-center my-12 sm:my-16">
@@ -245,7 +251,7 @@ const Process = () => {
             <div className="container mx-auto px-6 md:px-12">
                 <div className="relative">
                 {/* Vertical line */}
-                <div className="absolute left-8 md:left-1/2 top-0 bottom-0 w-px bg-gray-200 hidden md:block">
+                <div className="absolute left-8 md:left-1/2 top-0 bottom-0 w-px bg-white/80 hidden md:block">
                     <div className="process-line absolute inset-0 bg-black origin-top" />
                 </div>
 
@@ -258,8 +264,8 @@ const Process = () => {
                         }`}
                     >
                         <div className={`${index % 2 === 0 ? 'md:order-1' : 'md:order-2'}`}>
-                        <div className={`${index % 2 === 0 ? '' : 'md:ml-auto md:text-left'} max-w-md`}>
-                            <span className="block text-6xl md:text-7xl font-bold text-gray-100 mb-4">
+                        <TiltCard className={`${index % 2 === 0 ? '' : 'md:ml-auto md:text-left'} glass-card max-w-md p-8 md:p-10`}>
+                            <span className="block text-6xl md:text-7xl font-black text-ice-stroke mb-4">
                             {step.number}
                             </span>
                             <h3 className="text-3xl md:text-5xl font-bold uppercase tracking-tight mb-6">
@@ -276,10 +282,10 @@ const Process = () => {
                                 </li>
                             ))}
                             </ul>
-                        </div>
+                        </TiltCard>
                         </div>
                         <div className={`${index % 2 === 0 ? 'md:order-2' : 'md:order-1'} hidden md:flex items-center justify-center`}>
-                        <div className="w-4 h-4 bg-black rounded-full relative z-10" />
+                        <div className="relative z-10 h-6 w-6 rotate-45 rounded-md border border-white bg-gradient-to-br from-white to-slate-300 shadow-[0_8px_20px_-6px_rgba(30,50,85,0.5)]" />
                         </div>
                     </div>
                     ))}
@@ -288,14 +294,21 @@ const Process = () => {
             </div>
             </section>
 
+       </div>
+
         {/* Bottom CTA */}
-        <section className="py-20 md:py-32 bg-black text-white">
+        <section className="relative isolate overflow-hidden py-20 md:py-32 bg-[#0b0f17] text-white">
+          <GlassField theme="dark" count={14} seed={43} />
           <div className="container mx-auto px-6 md:px-12 text-center">
             <h2 className="text-4xl md:text-5xl lg:text-6xl font-bold mb-8">Ready to begin?</h2>
             <p className="text-base md:text-lg text-white/80 max-w-2xl mx-auto">
               Let's start with discovery. We'll learn about your business, your users, and your goals 
               to create a roadmap for success.
             </p>
+            <Link to="/contact" className="glass-card-dark group mt-10 inline-flex items-center gap-3 rounded-full px-10 py-5 text-sm font-medium uppercase tracking-wider text-white hover:bg-white/10">
+              Start with discovery
+              <ArrowUpRight className="h-4 w-4 transition-transform duration-300 group-hover:-translate-y-1 group-hover:translate-x-1" />
+            </Link>
           </div>
         </section>
       </div>

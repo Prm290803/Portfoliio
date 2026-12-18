@@ -3,6 +3,9 @@ import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { Layout } from '../../components/Layout';
 import PageTransition from "../../components/PageTransition";
+import GlassField from "../../components/glass/GlassField";
+import TiltCard from "../../components/glass/TiltCard";
+import "../../components/glass/glass.css";
 
 
 gsap.registerPlugin(ScrollTrigger);
@@ -95,7 +98,8 @@ const About = () => {
   return (
     <Layout>
       <PageTransition>
-      <div  >
+      <div className="relative isolate bg-ice">
+        <GlassField seed={31} />
         {/* Hero */}
 
         <section className="min-h-[70vh] pb-20 pt-30" ref={heroRef}>
@@ -174,17 +178,17 @@ const About = () => {
 
               {/* Stats */}
               <div className="md:col-span-4 md:col-start-9">
-                <div className="space-y-12">
+                <div className="space-y-4">
                   {[
                     { number: '2024', label: 'Founded' },
                     { number: '5+', label: 'Team Members' },
                     { number: '10+', label: 'Projects Completed' },
                     
                   ].map((stat, index) => (
-                    <div key={index}>
+                    <TiltCard key={index} className="glass-card p-6 md:p-8">
                       <span className="text-4xl md:text-5xl font-bold block mb-2">{stat.number}</span>
                       <span className="label-editorial text-muted-foreground">{stat.label}</span>
-                    </div>
+                    </TiltCard>
                   ))}
                 </div>
               </div>
@@ -204,7 +208,7 @@ const About = () => {
               <div className="md:col-span-4">
                 <span className="label-editorial text-muted-foreground">Our Mission</span>
               </div>
-              <div className="md:col-span-7">
+              <div className="md:col-span-7 glass-card p-8 md:p-12">
                 <h2 className="text-3xl md:text-5xl font-bold leading-tight mb-8">
                   To transform complex challenges into elegant digital solutions that 
                   empower businesses and delight users.
@@ -219,7 +223,7 @@ const About = () => {
         </section>
 
         {/* Values */}
-        <section className="py-20 md:py-32 bg-secondary values-section">
+        <section className="py-20 md:py-32 values-section">
           <div className="container mx-auto px-6 md:px-12">
             <div className="mb-16">
               <span className="label-editorial text-muted-foreground mb-4 block">What Drives Us</span>
@@ -228,11 +232,11 @@ const About = () => {
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-8 md:gap-12">
               {values.map((value, index) => (
-                <div key={index} className="value-item p-8 md:p-12 border border-foreground/10 bg-background">
+                <TiltCard key={index} className="value-item glass-card p-8 md:p-12">
                   <span className="label-editorial text-muted-foreground mb-4 block">0{index + 1}</span>
                   <h3 className="text-2xl md:text-3xl font-bold mb-4">{value.title}</h3>
                   <p className="body-editorial text-muted-foreground">{value.description}</p>
-                </div>
+                </TiltCard>
               ))}
             </div>
           </div>

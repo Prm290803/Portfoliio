@@ -6,6 +6,8 @@ import { ArrowUpRight, Globe, Palette, Smartphone, Code, Plug, Wrench, Cloud } f
 import { Layout } from '../../components/Layout';
 import PageTransition from "../../components/PageTransition";
 import { useServices } from '../../lib/content';
+import GlassField from "../../components/glass/GlassField";
+import "../../components/glass/glass.css";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -375,7 +377,8 @@ const Services = () => {
   return (
     <Layout>
       <PageTransition>
-        <div>
+        <div className="relative isolate bg-ice">
+          <GlassField seed={61} />
           {/* Hero */}
           <section 
             className="min-h-[70vh] flex items-end pb-20 pt-10 md:pt-30 relative overflow-hidden"
@@ -446,7 +449,7 @@ const Services = () => {
                     >
                       <Link 
                         to={`/services/${service.slug}`}
-                        className="block p-8 md:p-10 border border-foreground/10 hover:border-foreground/20 transition-colors duration-300 bg-background/50 backdrop-blur-sm relative overflow-hidden"
+                        className="glass-card block h-full p-8 md:p-10 transition-transform duration-300 hover:-translate-y-1 relative overflow-hidden"
                       >
                         {/* Card background effects */}
                         <div className="absolute inset-0 bg-gradient-to-br from-transparent via-transparent to-primary/5 opacity-0 group-hover:opacity-100 transition-opacity duration-700" />
@@ -500,9 +503,10 @@ const Services = () => {
 
           {/* CTA */}
           <section 
-            className="cta-section py-20 md:py-32 bg-black text-white relative overflow-hidden"
+            className="cta-section py-20 md:py-32 bg-[#0b0f17] text-white relative isolate overflow-hidden"
             ref={ctaRef}
           >
+            <GlassField theme="dark" count={14} seed={63} />
             {/* Animated background gradients */}
             <div className="cta-bg-gradient absolute inset-0 opacity-20">
               <div className="absolute -top-1/2 -left-1/2 w-full h-full bg-gradient-to-r from-primary/30 via-transparent to-secondary/30 animate-gradient-xy" />
