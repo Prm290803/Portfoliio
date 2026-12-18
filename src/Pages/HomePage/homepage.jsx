@@ -1,13 +1,17 @@
 import { useEffect, useRef } from 'react';
 import { Link } from 'react-router-dom';
-import { motion } from 'framer-motion';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { ArrowUpRight, ArrowDown } from 'lucide-react';
+import { ArrowUpRight, Globe, Palette, Smartphone, Code, Plug, Cloud, Wrench } from 'lucide-react';
 import { Layout } from '../../components/Layout';
 import PageTransition from "../../components/PageTransition";
 import { useProjects, useServices } from "../../lib/content";
 import GlassHero from "../../components/glass/GlassHero";
+import GlassField from "../../components/glass/GlassField";
+import TiltCard from "../../components/glass/TiltCard";
+import "../../components/glass/glass.css";
+
+const serviceIcons = { Globe, Palette, Smartphone, Code, Plug, Cloud, Wrench };
 import './homepage.css';
 import '../../App.css';
 import { Snowfall, SnowfallCanvas } from "react-snowfall";
@@ -33,15 +37,15 @@ const Home = () => {
   const { items: allProjects } = useProjects();
   const { items: allServices } = useServices();
   const projects = allProjects.slice(0, 3);
-  const services = allServices.length
-    ? allServices.slice(0, 4).map((s, i) => ({ title: s.title, number: s.number || String(i + 1).padStart(2, '0') }))
-    : fallbackServices;
+  const services = (allServices.length ? allServices : fallbackServices)
+    .slice(0, 4)
+    .map((s, i) => ({ ...s, number: s.number || String(i + 1).padStart(2, '0') }));
 
   useEffect(() => {
     // Hero animation
     const ctx = gsap.context(() => {
       // Services scroll animation
-      gsap.utils.toArray('.service-item').forEach((item, i) => {
+      gsap.utils.toArray('.service-item').forEach((item) => {
         gsap.fromTo(
           item,
           { x: -100, opacity: 0 },
@@ -89,256 +93,153 @@ const Home = () => {
       <div ref={heroRef}>
         <GlassHero />
 
-        {/* Marquee */}
-        <section className="py-8 border-y border-2 border-black/10 border-foreground/10 overflow-hidden" >
-          <div ref={marqueeRef} className="flex whitespace-nowrap animate-marquee">
-            {[...Array(5)].map((_, i) => (
-              <span key={i} className="text-4xl md:text-5xl font-black text-black/40 uppercase tracking-tight mx-8 text-foreground/10">
-                Web Development • UI/UX Design • Mobile Apps • Custom Software • API Integration •
-              </span>
-            ))}
-          </div>
-        </section>
+        {/* Everything below the 3D hero shares one icy backdrop with drifting glass blocks. */}
+        <div className="relative bg-ice">
+          <GlassField seed={11} />
 
-        {/* Services Preview */}
-        <section ref={servicesRef} className="py-32 md:py-48">
-          <div className="container mx-auto px-6 md:px-12">
-            <div className="grid grid-cols-1 md:grid-cols-12 gap-12 mb-20">
-              <div className="md:col-span-4">
-                <span className="label-editorial text-muted-foreground">What We Do</span>
-                <h2 className="headline-md mt-4">Our Services</h2>
-              </div>
-              <div className="md:col-span-6 md:col-start-7">
-                <p className="body-editorial text-muted-foreground text-black/50">
-                  We specialize in creating digital experiences that merge innovation with functionality, 
-                  delivering solutions that drive growth and engagement.
+          {/* Marquee */}
+          <section className="relative z-10 overflow-hidden border-y border-white/70 bg-white/30 py-8 backdrop-blur-sm">
+            <div ref={marqueeRef} className="flex whitespace-nowrap animate-marquee">
+              {[...Array(5)].map((_, i) => (
+                <span key={i} className="mx-8 text-4xl font-black uppercase tracking-tight text-ice-stroke md:text-6xl">
+                  {services.map((s) => s.title).join(' • ')} •
+                </span>
+              ))}
+            </div>
+          </section>
+
+          {/* Services */}
+          <section ref={servicesRef} className="relative z-10 py-28 md:py-40">
+            <div className="container mx-auto px-6 md:px-12">
+              <div className="mb-14 grid grid-cols-1 gap-8 md:mb-20 md:grid-cols-12">
+                <div className="md:col-span-5">
+                  <span className="label-editorial text-black/50">What we do</span>
+                  <h2 className="headline-md mt-4">Our Services</h2>
+                </div>
+                <p className="body-editorial text-black/55 md:col-span-6 md:col-start-7 md:self-end">
+                  We create digital experiences that merge innovation with function, built to bring your business more
+                  customers.
                 </p>
               </div>
-            </div>
 
-            <div className="space-y-0">
-              {services.map((service) => (
-                <Link
-                  to="/services"
-                  key={service.number}
-                  className="service-item group block py-8 md:py-12 border-t border-foreground/10 last:border-b"
-                >
-                  <div className="flex items-center justify-between">
-                    <div className="flex items-center gap-6 md:gap-12">
-                      <span className="label-editorial text-muted-foreground">{service.number}</span>
-                      <h3 className="text-2xl md:text-4xl font-bold uppercase tracking-tight group-hover:translate-x-4 transition-transform duration-500">
-                        {service.title}
-                      </h3>
-                    </div>
-                    <ArrowUpRight className="w-6 h-6 opacity-0 group-hover:opacity-100 transition-all duration-500 transform group-hover:translate-x-2 group-hover:-translate-y-2" />
-                  </div>
+              <div className="grid gap-6 md:grid-cols-2">
+                {services.map((service) => {
+                  const Icon = serviceIcons[service.icon] || Globe;
+                  return (
+                    <TiltCard key={service.slug || service.number} className="service-item glass-card group overflow-hidden">
+                      <Link to={service.slug ? `/services/${service.slug}` : '/services'} className="flex h-full flex-col p-7 md:p-10">
+                        <div className="mb-10 flex items-start justify-between">
+                          <span className="font-mono text-sm text-black/40">{service.number}</span>
+                          <span className="grid h-12 w-12 place-items-center rounded-2xl border border-white/80 bg-white/60 shadow-sm">
+                            <Icon className="h-5 w-5 text-slate-700" />
+                          </span>
+                        </div>
+                        <h3 className="text-2xl font-bold uppercase tracking-tight md:text-3xl">{service.title}</h3>
+                        {service.description && <p className="mt-3 text-black/55">{service.description}</p>}
+                        {service.features?.length > 0 && (
+                          <div className="mt-6 flex flex-wrap gap-2">
+                            {service.features.slice(0, 3).map((f) => (
+                              <span key={f} className="rounded-full border border-white/80 bg-white/50 px-3 py-1 text-xs text-black/60">
+                                {f}
+                              </span>
+                            ))}
+                          </div>
+                        )}
+                        <span className="mt-auto flex items-center gap-2 pt-8 text-sm font-medium uppercase tracking-wider text-black/70">
+                          Learn more
+                          <ArrowUpRight className="h-4 w-4 transition-transform duration-300 group-hover:-translate-y-1 group-hover:translate-x-1" />
+                        </span>
+                      </Link>
+                    </TiltCard>
+                  );
+                })}
+              </div>
+
+              <div className="mt-14 flex justify-center">
+                <Link to="/services" className="glass-card group inline-flex items-center gap-3 rounded-full px-8 py-4 text-sm font-medium uppercase tracking-wider">
+                  All services
+                  <ArrowUpRight className="h-4 w-4 transition-transform duration-300 group-hover:-translate-y-1 group-hover:translate-x-1" />
                 </Link>
-              ))}
+              </div>
             </div>
+          </section>
 
-            <div className="mt-16 flex group justify-center">
-              <Link to="/services" className="btn-editorial flex items-center gap-3 text-primary dark:text-primary-400">
-                All Services
-                <ArrowUpRight className="w-4 h-4 group-hover:opacity-100 transition-all duration-500 transform group-hover:translate-x-2 group-hover:-translate-y-1" />
-              </Link>
+          {/* Selected work */}
+          <section ref={heroRef} className="relative z-10 pb-28 md:pb-40">
+            <div className="container mx-auto px-6 md:px-12">
+              <div className="mb-14 flex flex-wrap items-end justify-between gap-6 md:mb-20">
+                <div>
+                  <span className="label-editorial text-black/50">Our portfolio</span>
+                  <h2 className="headline-md mt-4">Selected Work</h2>
+                </div>
+                <Link to="/work" className="group inline-flex items-center gap-2 text-sm font-medium uppercase tracking-wider text-black/70 hover:text-black">
+                  Explore all projects
+                  <ArrowUpRight className="h-4 w-4 transition-transform duration-300 group-hover:-translate-y-1 group-hover:translate-x-1" />
+                </Link>
+              </div>
+
+              <div className="grid gap-6 md:grid-cols-2">
+                {projects.map((project, index) => {
+                  const featured = index === 0;
+                  return (
+                    <TiltCard
+                      key={project.id}
+                      max={featured ? 3 : 5}
+                      className={`project-item glass-card group overflow-hidden ${featured ? 'md:col-span-2' : ''}`}
+                    >
+                      <Link to={`/work/${project.id}`} className={`grid h-full ${featured ? 'md:grid-cols-5' : ''}`}>
+                        <div className={`relative m-3 overflow-hidden rounded-2xl bg-slate-200 ${featured ? 'aspect-[16/10] md:col-span-3 md:aspect-auto md:min-h-[420px]' : 'aspect-[16/10]'}`}>
+                          {project.image && (
+                            <img
+                              src={project.image}
+                              alt={project.title}
+                              loading="lazy"
+                              className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
+                            />
+                          )}
+                          <span className="absolute left-4 top-4 rounded-full border border-white/60 bg-white/70 px-3 py-1 text-xs font-medium uppercase tracking-wider backdrop-blur">
+                            {project.category}
+                          </span>
+                        </div>
+                        <div className={`flex flex-col p-6 md:p-8 ${featured ? 'md:col-span-2 md:justify-center' : ''}`}>
+                          <span className="font-mono text-sm text-black/40">{project.year}</span>
+                          <h3 className={`mt-2 font-bold tracking-tight ${featured ? 'text-2xl md:text-4xl' : 'text-xl md:text-2xl'}`}>{project.title}</h3>
+                          {project.description && <p className="mt-3 line-clamp-3 text-black/55">{project.description}</p>}
+                          {project.tags?.length > 0 && (
+                            <div className="mt-5 flex flex-wrap gap-2">
+                              {project.tags.slice(0, 3).map((tag) => (
+                                <span key={tag} className="rounded-full border border-white/80 bg-white/50 px-3 py-1 text-xs text-black/60">{tag}</span>
+                              ))}
+                            </div>
+                          )}
+                          <span className="mt-6 flex items-center gap-2 text-sm font-medium uppercase tracking-wider text-black/70">
+                            View case study
+                            <ArrowUpRight className="h-4 w-4 transition-transform duration-300 group-hover:-translate-y-1 group-hover:translate-x-1" />
+                          </span>
+                        </div>
+                      </Link>
+                    </TiltCard>
+                  );
+                })}
+              </div>
             </div>
+          </section>
+        </div>
+
+        {/* Call to action, on a dark glass field */}
+        <section className="relative overflow-hidden bg-[#0b0f17] text-white">
+          <GlassField theme="dark" count={18} seed={3} />
+          <div className="relative z-10 container mx-auto px-6 py-28 text-center md:px-12 md:py-40">
+            <span className="label-editorial mb-8 block text-white/50">Ready to start?</span>
+            <h2 className="headline-lg mx-auto mb-12 max-w-4xl text-white">
+              Let's Build Something<br />Extraordinary Together
+            </h2>
+            <Link to="/contact" className="glass-card-dark group inline-flex items-center gap-3 rounded-full px-10 py-5 text-sm font-medium uppercase tracking-wider text-white hover:bg-white/10">
+              Get in touch
+              <ArrowUpRight className="h-4 w-4 transition-transform duration-300 group-hover:-translate-y-1 group-hover:translate-x-1" />
+            </Link>
           </div>
         </section>
-
-       {/* Featured Work - Redesigned */}
-<section className="py-10 md:py-20 bg-gradient-to-b from-background to-foreground" ref={heroRef}>
-  <div className="container mx-auto px-4 sm:px-6 lg:px-5">
-    
-    {/* Section Header - Clean & Minimal */}
-    <div className="mb-16 md:mb-20">
-      <div className="text-center max-w-3xl mx-auto">
-        <span className="inline-block text-xs font-mono uppercase tracking-widest text-primary dark:text-primary-400 mb-4">
-          Our Portfolio
-        </span>
-        <h2 className="text-4xl md:text-5xl lg:text-6xl font-bold tracking-tight mb-6">
-          Digital<br className="sm:hidden" /> Creation
-        </h2>
-        <p className="text-lg text-gray-600 dark:text-gray-400 max-w-2xl mx-auto">
-          Transforming ideas into impactful digital experiences that drive results.
-        </p>
-      </div>
-    </div>
-
-    {/* Projects Grid - Using fetched projects data */}
-    {projects.length > 0 ? (
-      <div className="grid lg:grid-cols-8 md:grid-cols-8 gap-8">
-        {projects.map((project, index) => {
-          const isFeatured = project.size === 'large' || index === 0;
-          
-          return (
-            <div
-              key={project.id}
-              className={`
-                project-item group relative overflow-hidden rounded-sm transition-all duration-500
-                hover:shadow-sm hover:-translate-y-2 
-                ${isFeatured ? 'md:col-span-8' : 'md:col-span-4'}
-              `}
-            >
-              <Link to={`/work/${project.id}`} className="block h-full">
-                
-                {/* Image Container */}
-                <div className={`
-                  relative overflow-hidden bg-gray-100 dark:bg-gray-700
-                  ${isFeatured ? 'aspect-[21/10]' : 'aspect-square md:aspect-[4/5]'}
-                `}>
-                  {/* Gradient Overlay */}
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/20 via-transparent to-transparent z-10"></div>
-                  
-                  {/* Project Image */}
-                  <img 
-                    src={project.image} 
-                    alt={project.title}
-                    className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
-                    loading="lazy"
-                  />
-                  
-                  {/* Featured Badge */}
-                  {isFeatured && (
-                    <div className="absolute top-4 left-4 z-20">
-                      <span className="px-4 py-2 bg-primary text-white text-xs font-bold uppercase tracking-widest rounded-full">
-                        Featured
-                      </span>
-                    </div>
-                  )}
-                  
-                  {/* Hover Overlay Content */}
-                  <div className="absolute inset-0 to-transparent 
-                                opacity-0 group-hover:opacity-100 transition-opacity duration-500 z-20
-                                flex items-end p-6">
-                    <div className="text-white">
-                      <p className="text-sm font-medium mb-2">View Case Study</p>
-                      <div className="flex items-center gap-2">
-                        <div className="w-6 h-px bg-white"></div>
-                        <span className="text-xs uppercase tracking-widest">Explore</span>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-
-                {/* Content Container */}
-                <div className="p-6 md:p-8">
-                  {/* Category & Year */}
-                  <div className="flex justify-between items-center mb-4">
-                    <span className="text-xs font-medium uppercase tracking-wider text-primary dark:text-primary-400">
-                      {project.category}
-                    </span>
-                    <span className="text-sm font-mono text-gray-500 dark:text-gray-400">
-                      {project.year}
-                    </span>
-                  </div>
-
-                  {/* Title */}
-                  <h3 className={`
-                    font-bold mb-3 group-hover:text-primary dark:group-hover:text-primary-400 
-                    transition-colors duration-300
-                    ${isFeatured ? 'text-2xl md:text-3xl' : 'text-xl md:text-2xl'}
-                  `}>
-                    {project.title}
-                  </h3>
-
-                  {/* Description */}
-                  <p className="text-gray-600 dark:text-gray-400 mb-6 line-clamp-2">
-                    {project.description || 'Strategic digital solution delivering exceptional user experience and measurable results.'}
-                  </p>
-
-                  {/* Tech Tags */}
-                  {project.tags && (
-                    <div className="flex flex-wrap gap-2 mt-4 pt-4 border-t border-gray-100">
-                      {project.tags.slice(0, 3).map((tag, tagIndex) => (
-                        <span 
-                          key={tagIndex}
-                          className="px-3 py-1 text-xs font-medium bg-gray-100  rounded-full"
-                        >
-                          {tag}
-                        </span>
-                      ))}
-                      {project.tags.length > 3 && (
-                        <span className="px-3 py-1 text-xs text-gray-500">
-                          +{project.tags.length - 3} more
-                        </span>
-                      )}
-                    </div>
-                  )}
-
-                  {/* View Link */}
-                  <div className="mt-6 pt-6 border-t border-gray-100 dark:border-gray-700">
-                    <div className="flex items-center gap-2 text-primary dark:text-primary-400 text-sm font-medium">
-                      <span>View Project</span>
-                      <ArrowUpRight className="w-4 h-4 group-hover:translate-x-0.5 group-hover:-translate-y-1 transition-transform duration-200" />
-                    </div>
-                  </div>
-                </div>
-
-                {/* Hover Border Effect */}
-                <div className="absolute inset-0 border-2 border-transparent group-hover:border-primary/20 rounded-2xl transition-all duration-500"></div>
-              </Link>
-            </div>
-          );
-        })}
-      </div>
-    ) : (
-      <div className="text-center py-12">
-        <p className="text-gray-500">Loading projects...</p>
-      </div>
-    )}
-
-    {/* View All Button - Centered */}
-    <div className="mt-16 text-center">
-      <Link
-        to="/work"
-        className="group inline-flex items-center gap-3 px-8 py-4 bg-gradient-to-r from-primary to-primary-600 
-                   text-black font-medium transition-all duration-300"
-      >
-        <span>Explore All Projects</span>
-        <div className="w-8 h-8 rounded-full flex items-center justify-center group-hover: ">
-          <ArrowUpRight className="w-4 h-4 group-hover:opacity-100 transition-all duration-500 transform group-hover:translate-x-2 group-hover:-translate-y-1" />
-        </div>
-      </Link>
-    </div>
-  </div>
-</section>
-
-
-        {/* Stats Section
-        <section className="py-20 md:py-10">
-          <div className="container mx-auto px-6 md:px-12">
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-8 md:gap-12">
-              {[
-                { number: '150+', label: 'Projects Delivered' },
-                { number: '50+', label: 'Happy Clients' },
-                { number: '8+', label: 'Years Experience' },
-                { number: '15', label: 'Team Members' },
-              ].map((stat, index) => (
-                <div key={index} className="text-center md:text-left">
-                  <span className="headline-lg block mb-2">{stat.number}</span>
-                  <span className="label-editorial text-muted-foreground">{stat.label}</span>
-                </div>
-              ))}
-            </div>
-          </div>
-        </section> */}
-
-        {/* CTA Section */}
-       <section className="py-25 md:py-20 bg-black text-white">
-  <div className="container mx-auto px-6 md:px-12 text-center">
-    <span className="label-editorial text-gray-400 mb-8 block">Ready to Start?</span>
-    <h2 className="headline-lg mb-12 max-w-4xl mx-auto text-white">
-      Let's Build Something<br />Extraordinary Together
-    </h2>
-    <Link 
-      to="/contact" 
-      className="btn-editorial group border-white text-white hover:bg-white hover:text-black inline-flex items-center gap-3 transition-all duration-300"
-    >
-      Get in Touch
-      <ArrowUpRight className="w-4 h-4 group-hover:opacity-100 transition-all duration-500 transform group-hover:translate-x-2 group-hover:-translate-y-1" />
-    </Link>
-  </div>
-</section>
       </div>
       </PageTransition>
     </Layout>
