@@ -26,7 +26,7 @@ const TECH_ALIASES = { React: "React.js", Express: "Express.js", Vue: "Vue.js" }
 const CATEGORY_RULES = [
   [/flutter|android|ios app|mobile app|react native|play store|app store/i, "Mobile Development"],
   [/ui\/ux|ux design|figma|prototype|wireframe/i, "UI/UX Design"],
-  [/erp|crm|dashboard|saas|inventory|management system|portal/i, "Full Stack"],
+  [/erp|crm|dashboard|saas|inventory|management system|portal|billing software|subscription/i, "Full Stack"],
   [/website|landing page|e-?commerce|web app|web application/i, "Web Development"],
 ];
 
@@ -120,9 +120,15 @@ function fromDataAttributes(doc, base) {
 }
 
 function fromPage(doc, base, warnings) {
+  // Page titles look like "Name · Tagline" or "Name – What it is | Case Study".
+  // Keep the name (minus "by Company") and a descriptive tagline; on landing
+  // pages the <h1> is usually a slogan, so it's only the last resort.
   const h1 = clean(doc.querySelector("h1")?.textContent);
-  const rawTitle = meta(doc, "og:title", "twitter:title") || h1 || clean(doc.title);
-  const title = rawTitle.split(/\s[|–—-]\s/)[0].trim() || rawTitle;
+  const rawTitle = meta(doc, "og:title", "twitter:title") || clean(doc.title) || h1;
+  const parts = rawTitle.split(/\s[|–—·•:-]\s/).map(clean).filter(Boolean);
+  const name = (parts[0] || rawTitle).replace(/\s+by\s+.+$/i, "");
+  const tagline = parts.slice(1).find((t) => !/^(home|case study|portfolio|project|official site|welcome)$/i.test(t));
+  const title = tagline && name.length < 30 ? `${name} – ${tagline}` : name;
 
   const firstPara = [...doc.querySelectorAll("main p, article p, section p, p")]
     .map((p) => clean(p.textContent))
@@ -148,6 +154,13 @@ function fromPage(doc, base, warnings) {
     );
   }
 
+  const videos = uniq([...doc.querySelectorAll("video[src], video source[src], [data-src$='.mp4']")].map((v) => v.getAttribute("src") || v.getAttribute("data-src")));
+  if (!imgs.length) {
+    warnings.push(
+      `No images found in the file${videos.length ? ` (it has ${videos.length} video${videos.length > 1 ? "s" : ""}: ${videos.join(", ")})` : ""}. Upload a cover image and screenshots in Images.`
+    );
+  }
+
   const text = clean(doc.body?.textContent);
 
   // A technology counts if the page text names it, or the page loads it.
@@ -165,13 +178,43 @@ function fromPage(doc, base, warnings) {
 
   const keywords = meta(doc, "keywords").split(",").map(clean).filter((k) => k && k.length < 30);
 
+  // Features: blocks under a features section. A section counts if its id or
+  // class says "feature", or its heading reads like one. Pricing, steps,
+  // contact and about sections are skipped.
   const features = [];
-  const featureSection = [...doc.querySelectorAll("h2,h3")].find((h) => /feature|what we (built|did)|highlights|capabilities/i.test(h.textContent));
-  if (featureSection) {
-    let el = featureSection.nextElementSibling;
-    while (el && el.tagName !== featureSection.tagName && features.length < 8) {
+  const skip = /pric|plan|how it|step|contact|who is|about|team|faq|testimonial|footer/i;
+  const roots = [...doc.querySelectorAll("section, [id], [class*=feature]")].filter((el) => {
+    const label = `${el.id} ${el.className}`;
+    const heading = clean(el.querySelector("h2, h3")?.textContent);
+    if (skip.test(label) || skip.test(heading)) return false;
+    return /feature/i.test(label) || /feature|what .* does|what we (built|did)|capabilit|for owners|highlights/i.test(heading);
+  });
+  const seen = new Set();
+  for (const root of roots) {
+    root.querySelectorAll("h3, h4").forEach((h) => {
+      const t = clean(h.textContent);
+      if (!t || seen.has(t) || features.length >= 12) return;
+      seen.add(t);
+      const p = h.nextElementSibling;
+      features.push({ title: t.slice(0, 80), description: p && /^(P|DIV|SPAN)$/.test(p.tagName) ? clean(p.textContent) : "" });
+    });
+    root.querySelectorAll("li").forEach((li) => {
+      if (features.length >= 12 || li.closest("nav")) return;
+      const [t, ...rest] = clean(li.textContent).split(/[:–—-]\s/);
+      const title = clean(t).slice(0, 80);
+      if (!title || seen.has(title)) return;
+      seen.add(title);
+      features.push({ title, description: clean(rest.join(" - ")) });
+    });
+  }
+
+  // Fallback for pages without sections: items after a "features" heading.
+  if (!features.length) {
+    const h = [...doc.querySelectorAll("h2,h3")].find((x) => /feature|what we (built|did)|highlights|capabilities/i.test(x.textContent));
+    let el = h?.nextElementSibling;
+    while (el && el.tagName !== h.tagName && features.length < 12) {
       el.querySelectorAll?.("li, h3, h4").forEach((item) => {
-        if (features.length >= 8) return;
+        if (features.length >= 12) return;
         if (item.tagName === "LI") {
           const [t, ...rest] = clean(item.textContent).split(/[:–—-]\s/);
           features.push({ title: clean(t).slice(0, 80), description: clean(rest.join(" - ")) });
@@ -186,10 +229,24 @@ function fromPage(doc, base, warnings) {
 
   const problem = findSection(doc, /problem|challenge|the brief|background|overview/i)?.join(" ") || "";
   const solution = findSection(doc, /solution|approach|what we did|how we/i)?.join(" ") || "";
-  const achievements = listAfter(doc, /result|outcome|impact|achievement|highlight/i) || [];
+  let achievements = listAfter(doc, /result|outcome|impact|achievement|highlight/i) || [];
+  if (!achievements.length) {
+    const h = [...doc.querySelectorAll("h2, h3")].find((x) => /why|who is behind|trust|benefit|result|outcome/i.test(x.textContent));
+    const scope = h?.closest("section") || h?.parentElement;
+    achievements = [...(scope?.querySelectorAll("b, strong") || [])]
+      .map((b) => {
+        const head = clean(b.textContent);
+        const rest = clean(b.parentElement.textContent.replace(b.textContent, ""));
+        return rest ? `${head}: ${rest}` : head;
+      })
+      .filter((t) => t.length > 3)
+      .slice(0, 8);
+  }
 
   const yearMatch = (meta(doc, "article:published_time", "date") || text).match(/\b(20[1-3]\d)\b/);
-  const category = (CATEGORY_RULES.find(([re]) => re.test(`${title} ${description} ${keywords.join(" ")}`)) || [])[1] || "";
+  const about = `${title} ${description} ${keywords.join(" ")}`;
+  const category =
+    (CATEGORY_RULES.find(([re]) => re.test(about)) || CATEGORY_RULES.find(([re]) => re.test(text.slice(0, 4000))) || [])[1] || "";
 
   return {
     title,
