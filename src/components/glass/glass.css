@@ -60,3 +60,33 @@
     transform: none !important;
   }
 }
+
+/* ---------- Footer ---------- */
+/* Clear at the top (the page above shows through), deep night-blue below. */
+.bc-footer-bg {
+  background:
+    radial-gradient(120% 60% at 50% 100%, rgba(80, 120, 190, 0.22), transparent 60%),
+    linear-gradient(180deg, rgba(7, 11, 20, 0) 0, rgba(7, 11, 20, 0.75) var(--fade-mid), #070b14 var(--fade), #04060b 100%);
+}
+.bc-footer { --fade: 4rem; --fade-mid: 2.5rem; }
+@media (min-width: 768px) { .bc-footer { --fade: 7rem; --fade-mid: 4.5rem; } }
+/* soft glow line where the fade ends */
+.bc-footer-horizon {
+  top: var(--fade);
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(170, 200, 255, 0.35), transparent);
+  box-shadow: 0 0 40px 6px rgba(120, 160, 230, 0.18);
+}
+.bc-footer-stroke {
+  color: transparent;
+  -webkit-text-stroke: 1.5px rgba(255, 255, 255, 0.7);
+}
+.bc-footer-wordmark {
+  font-size: clamp(3rem, 13.5vw, 14rem);
+  letter-spacing: -0.05em;
+  color: transparent;
+  -webkit-text-stroke: 1px rgba(255, 255, 255, 0.14);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.1), transparent 75%);
+  -webkit-background-clip: text;
+  background-clip: text;
+}

@@ -58,7 +58,9 @@ export default function WorkGallery({ projects }) {
         const tick = () => {
           if (!alive || !sectionRef.current) return;
           const r = sectionRef.current.getBoundingClientRect();
-          const span = r.height - window.innerHeight;
+          // the bottom padding is room before the footer, not part of the scroll story
+          const pad = parseFloat(getComputedStyle(sectionRef.current).paddingBottom) || 0;
+          const span = r.height - pad - window.innerHeight;
           const p = span > 0 ? Math.min(1, Math.max(0, -r.top / span)) : 0;
           scene.progress = p;
           const idx = Math.round(p * Math.max(0, projects.length - 1));
@@ -106,7 +108,7 @@ export default function WorkGallery({ projects }) {
   const current = projects[active];
 
   return (
-    <section ref={sectionRef} className="relative" style={{ height: `${projects.length * 70 + 100}vh` }} aria-label="Projects gallery">
+    <section ref={sectionRef} className="relative bg-[#eef1f5] pb-36" style={{ height: `${projects.length * 70 + 100}vh` }} aria-label="Projects gallery">
       <div
         ref={stickyRef}
         className="sticky top-0 h-screen w-full overflow-hidden bg-[#eef1f5]"

@@ -8,6 +8,7 @@ import { useProjects } from '../../lib/content';
 import { useNavigate } from 'react-router-dom';
 import WorkGallery, { canUseGallery } from '../../components/glass/WorkGallery';
 import '../../components/glass/glass.css';
+import GlassField from '../../components/glass/GlassField';
 
 const categories = ['All', 'Web Development', 'Mobile Development', 'UI/UX Design', 'Full Stack', 'Custom Software'];
 
@@ -138,6 +139,9 @@ const Work = () => {
     <Layout>
       <PageTransition>
         <div>
+          {/* Head + filters share the ice background and drifting glass blocks, like the other pages */}
+          <div className="relative isolate bg-ice">
+          <GlassField seed={41} count={typeof window !== 'undefined' && window.innerWidth < 768 ? 10 : 22} />
           {/* Head Section */}
           <section className="min-h-[70vh] pb-20 pt-32 relative" ref={heroRef}>
             <div className="container w-screen px-6 md:px-12">
@@ -179,7 +183,7 @@ const Work = () => {
           </section>
 
           {/* Filters - Mobile friendly */}
-          <section className="py-6 border-y border-gray-200">
+          <section className="py-6 border-y border-black/5 bg-white/40 backdrop-blur-md">
             <div className="container mx-auto px-6 md:px-12">
               <div className="flex items-center justify-between gap-6">
               <div className="flex overflow-x-auto md:flex-wrap gap-4 md:gap-8 pb-2 md:pb-0 scrollbar-hide">
@@ -215,12 +219,13 @@ const Work = () => {
               </div>
             </div>
           </section>
+          </div>
 
           {view === 'gallery' && galleryOk && filteredProjects.length > 0 ? (
             <WorkGallery projects={filteredProjects} />
           ) : (
           /* Projects Grid */
-        <section className="py-20 md:py-32" ref={containerRef}>
+        <section className="pt-20 pb-40 md:pt-32 md:pb-48" ref={containerRef}>
   <div className="container mx-auto px-6 md:px-12">
     {projects.length === 0 ? (
       <div className="text-center py-32">
