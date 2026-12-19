@@ -14,7 +14,6 @@ import "../../components/glass/glass.css";
 const serviceIcons = { Globe, Palette, Smartphone, Code, Plug, Cloud, Wrench };
 import './homepage.css';
 import '../../App.css';
-import { Snowfall, SnowfallCanvas } from "react-snowfall";
 gsap.registerPlugin(ScrollTrigger);
 
 const fallbackServices = [

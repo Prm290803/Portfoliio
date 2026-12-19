@@ -5,6 +5,14 @@ import { ArrowUpRight, Mail, Phone, MapPin } from 'lucide-react';
 import { Layout } from '../../components/Layout';
 import { useToast } from '../../components/hooks/use-toast';
 import emailjs from "@emailjs/browser";
+
+// EmailJS IDs are public by design (they ship in the browser). Set them in
+// Vercel → Settings → Environment Variables to change them without a code edit.
+const EMAILJS = {
+  serviceId: import.meta.env.VITE_EMAILJS_SERVICE_ID || "service_78lckuk",
+  templateId: import.meta.env.VITE_EMAILJS_TEMPLATE_ID || "template_g13x16d",
+  publicKey: import.meta.env.VITE_EMAILJS_PUBLIC_KEY || "IuK_7Oz_0wu6Pf9KJ",
+};
 import { submitInquiry, useServices } from '../../lib/content';
 import PageTransition from "../../components/PageTransition";
 import GlassField from "../../components/glass/GlassField";
@@ -44,7 +52,7 @@ const Contact = () => {
       );
 
       // Services scroll animation
-      gsap.utils.toArray('.service-item').forEach((item, i) => {
+      gsap.utils.toArray('.service-item').forEach((item) => {
         gsap.fromTo(
           item,
           { x: -100, opacity: 0 },
@@ -136,12 +144,7 @@ const Contact = () => {
   // Email the team (EmailJS) and save the inquiry for the dashboard at the
   // same time. The message counts as sent if either one works.
   const [mail, saved] = await Promise.allSettled([
-    emailjs.send(
-      "service_78lckuk",
-      "template_g13x16d",
-      fields,
-      "IuK_7Oz_0wu6Pf9KJ"
-    ),
+    emailjs.send(EMAILJS.serviceId, EMAILJS.templateId, fields, EMAILJS.publicKey),
     submitInquiry(fields),
   ]);
   setLoading(false);

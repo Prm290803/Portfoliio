@@ -91,7 +91,7 @@ const ServiceDetail = () => {
         );
 
       // Section animations with scroll triggers
-      gsap.utils.toArray('.content-section').forEach((section, i) => {
+      gsap.utils.toArray('.content-section').forEach((section) => {
         gsap.fromTo(section,
           { 
             y: 100, 
