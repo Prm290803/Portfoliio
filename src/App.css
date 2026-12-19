@@ -158,3 +158,36 @@ h1.headline-xl {
 .headline-xl > * {
   max-width: 100%;
 }
+
+/* ------------------------------------------------------------------
+   Gradient lettering on the big page headings (same idea as the footer,
+   in dark ink for the light pages). Each letter is its own inline block
+   (for the letter animation), so the gradient runs top to bottom on every
+   letter: all letters are the same height, so a line reads as one smooth
+   gradient, and a band of light sweeps down through it now and then.
+   ------------------------------------------------------------------ */
+@supports ((-webkit-background-clip: text) or (background-clip: text)) {
+  h1.headline-xl .inline-block {
+    color: transparent;
+    background-image: linear-gradient(180deg, #1c3566 0%, #0b1220 30%, #0b1220 42%, #4d76bf 50%, #0b1220 58%, #0b1220 75%, #24407a 100%);
+    background-size: 100% 300%;
+    background-position: 0 0;
+    -webkit-background-clip: text;
+    background-clip: text;
+    animation: bc-ink-shine 7s ease-in-out infinite;
+  }
+  /* outlined words: keep the dark outline, frosted glass inside */
+  h1.headline-xl .text-stroke .inline-block {
+    -webkit-text-stroke-color: #0b1220;
+    background-image: linear-gradient(180deg, rgba(110, 145, 210, 0.32), rgba(160, 185, 230, 0.06));
+    background-size: 100% 100%;
+    animation: none;
+  }
+}
+@keyframes bc-ink-shine {
+  0%, 15% { background-position: 0 0; }
+  65%, 100% { background-position: 0 100%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  h1.headline-xl .inline-block { animation: none; background-position: 0 100%; }
+}

@@ -52,7 +52,7 @@ export const Footer = () => {
         {/* Call to action */}
         <div className="mb-14 flex flex-col items-start justify-between gap-8 md:flex-row md:items-end">
           <h2 className="max-w-3xl text-4xl font-black uppercase leading-[0.9] tracking-tight md:text-6xl lg:text-7xl">
-            Let's build
+            <span className="bc-grad-text">Let's build</span>
             <br />
             <span className="bc-footer-stroke">something great</span>
           </h2>
@@ -120,7 +120,7 @@ export const Footer = () => {
         </div>
 
         {/* Wordmark */}
-        <p className="bc-footer-wordmark select-none py-8 text-center font-black uppercase leading-none" aria-hidden="true">
+        <p className="bc-footer-wordmark bc-fit select-none py-8 text-center font-black uppercase leading-none" aria-hidden="true">
           BuildCrew
         </p>
 
