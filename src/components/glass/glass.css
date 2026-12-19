@@ -84,6 +84,7 @@
 .bc-footer-wordmark {
   font-size: clamp(3rem, 13.5vw, 14rem);
   letter-spacing: -0.05em;
+  white-space: nowrap; /* one line; src/lib/fitHeadlines.js shrinks it to fit the page */
   color: transparent;
   -webkit-text-stroke: 1px rgba(255, 255, 255, 0.14);
   background: linear-gradient(180deg, rgba(255, 255, 255, 0.1), transparent 75%);

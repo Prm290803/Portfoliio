@@ -1,6 +1,7 @@
 // Big page headings (.headline-xl) are set very large. With the brand font a
 // long word ("Experiences", "Projects") can be wider than its column, which
-// used to make it break mid-word or get clipped. This shrinks each heading
+// used to make it break mid-word or get clipped. Elements with .bc-fit (the
+// footer wordmark) are fitted the same way as one line. This shrinks each heading
 // just enough for its widest line to fit, and re-checks on resize and once
 // the web fonts have loaded.
 import { useEffect } from "react";
@@ -19,7 +20,7 @@ function fit(h) {
 
 export function useFitHeadlines(key) {
   useEffect(() => {
-    const run = () => document.querySelectorAll(".headline-xl").forEach(fit);
+    const run = () => document.querySelectorAll(".headline-xl, .bc-fit").forEach(fit);
     let raf = requestAnimationFrame(run);
     const again = () => {
       cancelAnimationFrame(raf);

@@ -120,7 +120,7 @@ export const Footer = () => {
         </div>
 
         {/* Wordmark */}
-        <p className="bc-footer-wordmark select-none py-8 text-center font-black uppercase leading-none" aria-hidden="true">
+        <p className="bc-footer-wordmark bc-fit select-none py-8 text-center font-black uppercase leading-none" aria-hidden="true">
           BuildCrew
         </p>
 
