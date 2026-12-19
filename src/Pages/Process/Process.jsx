@@ -133,7 +133,7 @@ const Process = () => {
       );
 
       // Services scroll animation
-      gsap.utils.toArray('.service-item').forEach((item, i) => {
+      gsap.utils.toArray('.service-item').forEach((item) => {
         gsap.fromTo(
           item,
           { x: -100, opacity: 0 },

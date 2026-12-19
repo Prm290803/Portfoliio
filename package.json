@@ -1,11 +1,11 @@
 {
-  "name": "techmorphix",
+  "name": "buildcrew",
   "private": true,
   "version": "0.0.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "vite build",
+    "build": "vite build && node scripts/make-sitemap.mjs",
     "lint": "eslint .",
     "preview": "vite preview"
   },
@@ -21,8 +21,6 @@
     "react": "^19.2.3",
     "react-dom": "^19.2.3",
     "react-router-dom": "^7.10.1",
-    "react-snow": "^0.0.1",
-    "react-snowfall": "^2.4.0",
     "three": "^0.187.0"
   },
   "devDependencies": {

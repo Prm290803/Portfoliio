@@ -23,7 +23,7 @@ const About = () => {
         { y: 0, opacity: 1, stagger: 0.1, duration: 1.2, ease: 'power4.out', delay: 0.3 }
       );
       // Services scroll animation
-      gsap.utils.toArray('.service-item').forEach((item, i) => {
+      gsap.utils.toArray('.service-item').forEach((item) => {
         gsap.fromTo(
           item,
           { x: -100, opacity: 0 },
