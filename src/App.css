@@ -121,18 +121,41 @@ html.lenis {
 
 
 
-/* Big page headings: each letter is its own inline block (for the letter
-   animation), which let the browser break a word anywhere ("PROJE / CTS").
-   Keep every word line whole and size the heading so the longest word fits. */
+/* ------------------------------------------------------------------
+   Headings never split a word across lines.
+   - No mid-word breaks or auto-hyphens, on every heading.
+   - Hero titles animated letter by letter (each letter is an
+     inline-block span) keep their letters on one line.
+   - Hero title size is capped so the longest hero word
+     ("Experiences", about 6.7em wide) fits its column at any width;
+     8.5rem is the most that fits the widest (1280px) container.
+   ------------------------------------------------------------------ */
+h1, h2, h3, .headline-xl, .headline-lg, .headline-md {
+  overflow-wrap: normal;
+  word-break: normal;
+  hyphens: manual;
+}
+
+h1 :has(> .inline-block),
+h1 .nowrap-word {
+  white-space: nowrap;
+}
+
 h1.headline-xl {
-  font-size: clamp(2.25rem, 8.6vw, 11rem);
+  font-size: clamp(2.5rem, min(12vw, (100vw - 6rem) * 0.11), 8.5rem);
+}
+
+/* Extra safety on top of the rules above: whole lines stay on one line, and
+   src/lib/fitHeadlines.js shrinks a heading only if its widest word still
+   doesn't fit its column (for example with a wider web font). */
+h1.headline-xl {
   max-width: 100%;
 }
 .headline-xl > *,
 .headline-xl > * > * {
   white-space: nowrap;
 }
-/* lines must report their real width so src/lib/fitHeadlines.js can measure them */
+/* lines must report their real width so fitHeadlines.js can measure them */
 .headline-xl > * {
   max-width: 100%;
 }
