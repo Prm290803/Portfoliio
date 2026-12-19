@@ -503,7 +503,7 @@ const Services = () => {
 
           {/* CTA */}
           <section 
-            className="cta-section py-20 md:py-32 bg-[#0b0f17] text-white relative isolate overflow-hidden"
+            className="cta-section pt-20 pb-40 md:pt-32 md:pb-48 bg-[#0b0f17] text-white relative isolate overflow-hidden"
             ref={ctaRef}
           >
             <GlassField theme="dark" count={14} seed={63} />

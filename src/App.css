@@ -120,3 +120,19 @@ html.lenis {
 
 
 
+
+/* Big page headings: each letter is its own inline block (for the letter
+   animation), which let the browser break a word anywhere ("PROJE / CTS").
+   Keep every word line whole and size the heading so the longest word fits. */
+h1.headline-xl {
+  font-size: clamp(2.25rem, 8.6vw, 11rem);
+  max-width: 100%;
+}
+.headline-xl > *,
+.headline-xl > * > * {
+  white-space: nowrap;
+}
+/* lines must report their real width so src/lib/fitHeadlines.js can measure them */
+.headline-xl > * {
+  max-width: 100%;
+}
