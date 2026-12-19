@@ -1,5 +1,6 @@
 // ProjectPage.jsx
 import { useEffect, useRef, useState } from 'react';
+import NoSplit from "../../components/NoSplit";
 import { useParams, useNavigate } from 'react-router-dom';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
@@ -717,7 +718,7 @@ const ProjectPage = () => {
                 
                 {/* Title with smooth reveal */}
                 <h1 className="text-4xl md:text-6xl lg:text-7xl font-bold tracking-tight mb-6 leading-tight bg-gradient-to-r from-black to-gray-700 bg-clip-text text-transparent">
-                  {project.title}
+                  <NoSplit text={project.title} />
                 </h1>
                 
                 <p className="text-xl md:text-2xl text-gray-600 mb-10 leading-relaxed max-w-4xl">
