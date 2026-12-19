@@ -79,15 +79,35 @@
 }
 .bc-footer-stroke {
   color: transparent;
-  -webkit-text-stroke: 1.5px rgba(255, 255, 255, 0.7);
+  -webkit-text-stroke: 1.5px rgba(214, 228, 255, 0.75);
+  /* frosted glass inside the outlined letters */
+  background: linear-gradient(180deg, rgba(190, 212, 255, 0.38) 0%, rgba(120, 150, 210, 0.12) 55%, rgba(255, 255, 255, 0.02) 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+}
+/* white to ice-blue text with a slow shine moving across it */
+.bc-grad-text {
+  color: transparent;
+  background: linear-gradient(100deg, #ffffff 0%, #dbe7ff 30%, #9fbcf0 48%, #ffffff 56%, #c9daf8 75%, #ffffff 100%);
+  background-size: 220% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  animation: bc-shine 9s ease-in-out infinite;
+}
+@keyframes bc-shine {
+  0%, 100% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .bc-grad-text { animation: none; }
 }
 .bc-footer-wordmark {
   font-size: clamp(3rem, 13.5vw, 14rem);
   letter-spacing: -0.05em;
   white-space: nowrap; /* one line; src/lib/fitHeadlines.js shrinks it to fit the page */
   color: transparent;
-  -webkit-text-stroke: 1px rgba(255, 255, 255, 0.14);
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.1), transparent 75%);
+  -webkit-text-stroke: 1px rgba(190, 212, 255, 0.2);
+  background: linear-gradient(180deg, rgba(170, 200, 255, 0.24) 0%, rgba(110, 140, 210, 0.08) 50%, transparent 85%);
   -webkit-background-clip: text;
   background-clip: text;
 }
