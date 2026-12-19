@@ -144,3 +144,18 @@ h1 .nowrap-word {
 h1.headline-xl {
   font-size: clamp(2.5rem, min(12vw, (100vw - 6rem) * 0.11), 8.5rem);
 }
+
+/* Extra safety on top of the rules above: whole lines stay on one line, and
+   src/lib/fitHeadlines.js shrinks a heading only if its widest word still
+   doesn't fit its column (for example with a wider web font). */
+h1.headline-xl {
+  max-width: 100%;
+}
+.headline-xl > *,
+.headline-xl > * > * {
+  white-space: nowrap;
+}
+/* lines must report their real width so fitHeadlines.js can measure them */
+.headline-xl > * {
+  max-width: 100%;
+}

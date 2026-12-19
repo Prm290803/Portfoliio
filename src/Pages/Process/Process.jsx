@@ -297,7 +297,7 @@ const Process = () => {
        </div>
 
         {/* Bottom CTA */}
-        <section className="relative isolate overflow-hidden py-20 md:py-32 bg-[#0b0f17] text-white">
+        <section className="relative isolate overflow-hidden pt-20 pb-40 md:pt-32 md:pb-48 bg-[#0b0f17] text-white">
           <GlassField theme="dark" count={14} seed={43} />
           <div className="container mx-auto px-6 md:px-12 text-center">
             <h2 className="text-4xl md:text-5xl lg:text-6xl font-bold mb-8">Ready to begin?</h2>
