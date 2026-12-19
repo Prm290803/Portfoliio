@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react';
+import NoSplit from "../../components/NoSplit";
 import { useParams, useNavigate } from 'react-router-dom';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
@@ -306,7 +307,7 @@ const ServiceDetail = () => {
                 
                 {/* Service Title */}
                 <h1 className="service-hero-title text-5xl md:text-6xl lg:text-7xl font-bold mb-10 leading-tight text-black tracking-tight">
-                  {service.title}
+                  <NoSplit text={service.title} />
                 </h1>
                 
                 {/* Service Description */}
